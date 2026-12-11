@@ -25,6 +25,20 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   serverExternalPackages: ["postgres"],
+  // Some CDN/static layers (Hostinger's edge) 404 browser requests for chunk paths containing "[locale]" or "(group)".
+  // Emit client chunk filenames without brackets/parentheses: app/(site)/[locale]/page -> app/site/_locale_/page.
+  webpack(config, { isServer }) {
+    if (!isServer && config.output) {
+      const orig = config.output.filename;
+      const safe = (n) => n.replace(/\[([^\]]+)\]/g, "_$1_").replace(/[()]/g, "");
+      config.output.filename = (pathData, assetInfo) => {
+        const tpl = typeof orig === "function" ? orig(pathData, assetInfo) : orig;
+        const name = pathData.chunk?.name;
+        return name && typeof tpl === "string" ? tpl.replace("[name]", safe(name)) : tpl;
+      };
+    }
+    return config;
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
