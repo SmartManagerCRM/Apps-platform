@@ -1,0 +1,38 @@
+{
+  "name": "smartmanager-website",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "tsx db/migrate.ts",
+    "db:seed": "tsx db/seed.ts",
+    "db:backup": "bash scripts/backup.sh",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "node tests/e2e.mjs && node tests/admin.mjs && node tests/seo-layout.mjs",
+    "test:commerce": "node tests/commerce.mjs",
+    "start:prod": "node .next/standalone/server.js",
+    "postbuild": "mkdir -p .next/standalone/.next && cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/noto-sans-arabic": "^5.3.1",
+    "next": "^15.5.29",
+    "postgres": "^4.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.15",
+    "typescript": "5.9"
+  }
+}

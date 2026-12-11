@@ -1,0 +1,15 @@
+# Environment variables (per environment: development / staging / production)
+Never commit real values. Use a separate secret set for each environment.
+
+| Variable | Required | Notes |
+|---|---|---|
+| `NODE_ENV`, `APP_ENV` | yes | `APP_ENV=production` enables indexing and disables the dev mail outbox. |
+| `SITE_URL` | yes | Public origin, e.g. `https://smartmanager.me` (used for canonical, emails, CSRF origin check). |
+| `DATABASE_URL` | yes | PostgreSQL connection string. |
+| `APP_SECRET` | yes | 32+ random bytes hex (`openssl rand -hex 32`); HMAC for IP hashing etc. |
+| `STORAGE_DIR`, `MAX_UPLOAD_MB` | yes | Private download storage (outside web root, persistent, backed up). |
+| `RESEND_API_KEY`, `MAIL_FROM`, `CONTACT_INBOX` | production | Without a key production **does not send** mail (it logs a warning). Verify the sending domain in Resend. |
+| `GOOGLE_CLIENT_ID/SECRET` | optional | Enables "Continue with Google". Redirect URI: `${SITE_URL}/api/auth/google/callback`. |
+| `PAY_HOSTED_WEBHOOK_SECRET` (or the env name you set per provider) | to take payments | Provider webhook secret. A provider cannot be enabled in admin unless its env var is set. |
+| `BOOTSTRAP_ADMIN_EMAIL/PASSWORD` | first seed only | Remove after the first super admin exists. |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | optional | Extra spam protection (public key is build-time). |
