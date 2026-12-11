@@ -21,7 +21,8 @@ Visitor ─▶ Cloudflare (DNS, TLS, WAF, cache static assets) ─▶ ONE origin
 ```
 Needs: Node 20+/22, PostgreSQL 14+, a persistent disk for `STORAGE_DIR`, outbound HTTPS.
 
-## 4. Hosting options (decision needed — I did not choose for you)
+## 4. Hosting options
+**Decision (confirmed): Option B** — Node.js on the existing Hostinger plan + managed Postgres (Neon). Staging is live; see `STAGING.md`. The original options table is kept below for reference.
 The Builder plan cannot host this app, so one of these is required **before** touching DNS:
 
 | Option | Fits | Notes |

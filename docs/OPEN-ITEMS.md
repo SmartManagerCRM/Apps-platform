@@ -1,5 +1,5 @@
 # Open items — things only you can provide or decide
-1. **Hosting target** (VPS / Hostinger Node + external Postgres / Cloudflare) and **go-ahead for DNS cutover**. Nothing is deployed and no DNS was changed.
+1. **Go-ahead for the production DNS cutover** (apex + `www` → the Hostinger Node.js site). Staging (`staging.smartmanager.me`) is live; production and DNS are untouched. A production Neon database and a production Hostinger site/env still need to be created.
 2. **Cloudflare token** with Zone:Read + DNS:Edit (current one returns "Invalid access token") to inspect the zone before any change.
 3. **Payment provider** choice + account; webhook secret env var; checkout URLs and **prices** per product (none are published; plans are created in Admin → Pricing).
 4. **Email:** Resend API key + verified `smartmanager.me` sending domain (production sends no email without it).

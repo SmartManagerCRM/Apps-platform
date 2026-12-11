@@ -2,7 +2,7 @@
 
 Next.js 15 (App Router) · TypeScript · Tailwind · PostgreSQL (raw SQL via `postgres`) · EN / FR / AR (full RTL).
 
-> **Status:** built and tested locally. **Not deployed** — see `docs/ARCHITECTURE-AND-DEPLOYMENT.md` for the proposed architecture and the steps that still need your confirmation (hosting target, DNS). `docs/OPEN-ITEMS.md` lists everything that needs a real value from you (payment provider, email key, legal text, prices…).
+> **Status:** built and tested locally; **staging is live** at https://staging.smartmanager.me (see `docs/STAGING.md`). **Production is not deployed** and no production DNS was changed — see `docs/ARCHITECTURE-AND-DEPLOYMENT.md` for the cutover plan. `docs/OPEN-ITEMS.md` lists everything that needs a real value from you (payment provider, email key, legal text, prices…).
 
 ## Quick start (development)
 ```bash
@@ -22,6 +22,7 @@ Admin: `/admin` (English only). Customer area: `/{en|fr|ar}/account` (optional a
 | `npm test` | i18n key-parity unit tests |
 | `npm run test:e2e` (load `.env` first: `set -a; . ./.env; set +a`) | Playwright flows against a running server: auth, contact, catalog, admin RBAC, upload validation, SEO/overflow/links |
 | `npm run test:commerce` | signed-webhook → entitlement → protected download, refund revocation (needs a server started with `PAY_HOSTED_WEBHOOK_SECRET=test-secret`) |
+| `tests/smoke-remote.mjs` | Browser-only smoke test for a deployed URL (`BASE=… ADMIN_EMAIL=… ADMIN_PASSWORD=…`) |
 | `npm run db:backup` | `pg_dump` + uploaded files with retention (`scripts/backup.sh`) |
 
 ## Layout
