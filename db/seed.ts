@@ -1,9 +1,14 @@
 import "./env";
 import postgres from "postgres";
 import { categories, products } from "./content/products";
+import { applyExtras } from "./content/product-extras";
 import { faqs } from "./content/faqs";
 import { pages } from "./content/pages";
 import { hashPassword } from "../src/lib/crypto";
+
+// SEED_REFRESH_CONTENT=1 re-applies the shipped product/page TEXT to an existing database (overwrites edits made in admin).
+const REFRESH = process.env.SEED_REFRESH_CONTENT === "1";
+applyExtras(products);
 
 async function main() {
   const sql = postgres(process.env.DATABASE_URL!, { max: 1, onnotice: () => {} });
@@ -17,8 +22,9 @@ async function main() {
     const [cat] = await sql`SELECT id FROM categories WHERE slug = ${p.category}`;
     await sql`INSERT INTO products (slug, category_id, product_type, status, pricing_model, cta_mode, external_url, icon_key, accent, featured, published, sort, translations)
               VALUES (${p.slug}, ${cat.id}, ${p.product_type}, ${p.status}, ${p.pricing_model}, ${p.cta_mode}, ${p.external_url}, ${p.icon_key}, ${p.accent}, ${p.featured}, true, ${p.sort}, ${j(p.translations)})
-              ON CONFLICT (slug) DO NOTHING`;
+              ON CONFLICT (slug) DO ${REFRESH ? sql`UPDATE SET translations = EXCLUDED.translations, updated_at = now()` : sql`NOTHING`}`;
   }
+  if (REFRESH) await sql`DELETE FROM faqs`;
   const [{ count }] = await sql`SELECT count(*)::int AS count FROM faqs`;
   if (!count) {
     let i = 0;
@@ -29,7 +35,8 @@ async function main() {
   }
   for (const pg of pages) {
     await sql`INSERT INTO pages (slug, kind, needs_confirmation, published, translations)
-              VALUES (${pg.slug}, ${pg.kind}, ${pg.needs_confirmation}, true, ${j(pg.translations)}) ON CONFLICT (slug) DO NOTHING`;
+              VALUES (${pg.slug}, ${pg.kind}, ${pg.needs_confirmation}, true, ${j(pg.translations)})
+              ON CONFLICT (slug) DO ${REFRESH ? sql`UPDATE SET translations = EXCLUDED.translations, needs_confirmation = EXCLUDED.needs_confirmation, updated_at = now()` : sql`NOTHING`}`;
   }
   await sql`INSERT INTO settings (key, value) VALUES ('contact', ${j({
     supportEmail: "support@smartmanager.me", businessEmail: "contact@millenniumtco.com", phone: "+216 27 67 97 97", location: "Tunisia" })})
