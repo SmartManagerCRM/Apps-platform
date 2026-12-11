@@ -2,7 +2,7 @@
 
 Next.js 15 (App Router) · TypeScript · Tailwind · PostgreSQL (raw SQL via `postgres`) · EN / FR / AR (full RTL).
 
-> **Status:** built and tested locally; **staging is live** at https://staging.smartmanager.me (see `docs/STAGING.md`). **Production is not deployed** and no production DNS was changed — see `docs/ARCHITECTURE-AND-DEPLOYMENT.md` for the cutover plan. `docs/OPEN-ITEMS.md` lists everything that needs a real value from you (payment provider, email key, legal text, prices…).
+> **Status:** **live in production** at https://smartmanager.me (see `docs/PRODUCTION.md`); staging at https://staging.smartmanager.me (`docs/STAGING.md`). Email sending and payments are not configured yet — see `docs/OPEN-ITEMS.md`. `docs/OPEN-ITEMS.md` lists everything that needs a real value from you (payment provider, email key, legal text, prices…).
 
 ## Quick start (development)
 ```bash
