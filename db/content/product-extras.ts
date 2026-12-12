@@ -56,21 +56,21 @@ export const extras: Record<string, Record<Lang, Extra>> = {
     en: {
       how: [{ title: "Set up your clinic", text: "Add your practice details, staff and services." }, { title: "Run daily operations", text: "Manage appointments and keep electronic medical records in one place." }, { title: "Bill and review", text: "Handle billing and follow your activity through reports." }],
       faq: [
-        { q: "Is SmartManager Clinic available?", a: "Not yet. It is marked “coming soon”. Availability and subscription plans will be published here when confirmed." },
-        { q: "What will it cover?", a: "Appointments, electronic medical records (EMR), billing and reports for clinics and medical practices." },
-        { q: "How will patient data be protected?", a: "Medical records are sensitive. Details about hosting, security and data protection will be published before launch. You can already read how we handle personal data in our Privacy Policy." }, SUPPORT.en] },
+        { q: "Is SmartManager Clinic available?", a: "Yes. SmartManager Clinic is available now. Contact us at support@smartmanager.me to get started or to ask about plans and pricing." },
+        { q: "What does it cover?", a: "Appointments, electronic medical records (EMR), billing and reports for clinics and medical practices." },
+        { q: "How will patient data be protected?", a: "Medical records are sensitive. Contact us for details about hosting, security and data protection, and read how we handle personal data in our Privacy Policy." }, { q: "How do I get started?", a: "Contact us at support@smartmanager.me and we will help you get started. Plans and pricing are published on this page once they are confirmed." }] },
     fr: {
       how: [{ title: "Configurez votre clinique", text: "Ajoutez les informations de votre cabinet, votre équipe et vos prestations." }, { title: "Gérez l’activité quotidienne", text: "Gérez les rendez-vous et tenez les dossiers médicaux électroniques au même endroit." }, { title: "Facturez et analysez", text: "Gérez la facturation et suivez votre activité grâce aux rapports." }],
       faq: [
-        { q: "SmartManager Clinic est-il disponible ?", a: "Pas encore. Il est marqué « bientôt disponible ». La disponibilité et les offres d’abonnement seront publiées ici une fois confirmées." },
-        { q: "Que couvrira-t-il ?", a: "Les rendez-vous, les dossiers médicaux électroniques (DME), la facturation et les rapports pour les cliniques et cabinets médicaux." },
-        { q: "Comment les données des patients seront-elles protégées ?", a: "Les dossiers médicaux sont sensibles. Les informations sur l’hébergement, la sécurité et la protection des données seront publiées avant le lancement. Vous pouvez déjà consulter notre Politique de confidentialité." }, SUPPORT.fr] },
+        { q: "SmartManager Clinic est-il disponible ?", a: "Oui. SmartManager Clinic est disponible dès maintenant. Écrivez à support@smartmanager.me pour commencer ou vous renseigner sur les offres et les tarifs." },
+        { q: "Que couvre-t-il ?", a: "Les rendez-vous, les dossiers médicaux électroniques (DME), la facturation et les rapports pour les cliniques et cabinets médicaux." },
+        { q: "Comment les données des patients sont-elles protégées ?", a: "Les dossiers médicaux sont sensibles. Contactez-nous pour connaître les détails sur l’hébergement, la sécurité et la protection des données, et consultez notre Politique de confidentialité." }, { q: "Comment commencer ?", a: "Écrivez-nous à support@smartmanager.me et nous vous aiderons à démarrer. Les offres et les prix sont publiés sur cette page une fois confirmés." }] },
     ar: {
       how: [{ title: "جهّز عيادتك", text: "أضف بيانات عيادتك وفريقك وخدماتك." }, { title: "أدِر العمل اليومي", text: "نظّم المواعيد واحتفظ بالسجلات الطبية الإلكترونية في مكان واحد." }, { title: "الفوترة والمتابعة", text: "تعامل مع الفوترة وتابع نشاطك عبر التقارير." }],
       faq: [
-        { q: "هل SmartManager Clinic متاح؟", a: "ليس بعد. إنه معلَّم «قريباً». ستُنشر هنا التوفر وخطط الاشتراك عند تأكيدها." },
-        { q: "ماذا سيغطي؟", a: "المواعيد والسجلات الطبية الإلكترونية (EMR) والفوترة والتقارير للعيادات والممارسات الطبية." },
-        { q: "كيف ستُحمى بيانات المرضى؟", a: "السجلات الطبية حساسة. ستُنشر تفاصيل الاستضافة والأمان وحماية البيانات قبل الإطلاق. ويمكنك الاطلاع حالياً على كيفية تعاملنا مع البيانات الشخصية في سياسة الخصوصية." }, SUPPORT.ar] },
+        { q: "هل SmartManager Clinic متاح؟", a: "نعم. SmartManager Clinic متاح الآن. راسل support@smartmanager.me للبدء أو للاستفسار عن الخطط والأسعار." },
+        { q: "ماذا يغطي؟", a: "المواعيد والسجلات الطبية الإلكترونية (EMR) والفوترة والتقارير للعيادات والممارسات الطبية." },
+        { q: "كيف تُحمى بيانات المرضى؟", a: "السجلات الطبية حساسة. تواصل معنا لمعرفة تفاصيل الاستضافة والأمان وحماية البيانات، واطّلع على كيفية تعاملنا مع البيانات الشخصية في سياسة الخصوصية." }, { q: "كيف أبدأ؟", a: "راسلنا على support@smartmanager.me وسنساعدك على البدء. وتُنشر الخطط والأسعار في هذه الصفحة بعد تأكيدها." }] },
   },
 
   "smartmanager-loyalty": {
@@ -95,24 +95,24 @@ export const extras: Record<string, Record<Lang, Extra>> = {
     en: {
       benefits: ["Keep installment sales and customers in one place", "Track payments and what is still due", "Stay on top of follow-ups instead of relying on notes"],
       how: [{ title: "Record the sale", text: "Add the customer and the installment sale." }, { title: "Track payments", text: "Record each payment as it is received." }, { title: "Follow up", text: "See who is due and follow up on time." }],
-      tech: ["Business application for managing installment sales", "Licensing and deployment details will be confirmed before launch"],
+      tech: ["Business application for managing installment sales", "Licensing and deployment details are available on request — contact us"],
       faq: [
-        { q: "Is SmartManager Installments available?", a: "Not yet. It is marked “coming soon”. Availability, licensing and pricing will be published here when confirmed." },
-        { q: "What will it manage?", a: "Installment sales, customers, payments and follow-ups." }, SUPPORT.en] },
+        { q: "Is SmartManager Installments available?", a: "Yes. SmartManager Installments is available now. Contact us at support@smartmanager.me for licensing and pricing." },
+        { q: "What does it manage?", a: "Installment sales, customers, payments and follow-ups." }, { q: "How do I get started?", a: "Contact us at support@smartmanager.me and we will help you get started. Plans and pricing are published on this page once they are confirmed." }] },
     fr: {
       benefits: ["Garder ventes à tempérament et clients au même endroit", "Suivre les paiements et ce qui reste dû", "Maîtriser les relances plutôt que de compter sur des notes"],
       how: [{ title: "Enregistrez la vente", text: "Ajoutez le client et la vente à tempérament." }, { title: "Suivez les paiements", text: "Enregistrez chaque paiement reçu." }, { title: "Relancez", text: "Voyez qui doit payer et relancez à temps." }],
-      tech: ["Application métier de gestion des ventes à tempérament", "Les détails de licence et de déploiement seront confirmés avant le lancement"],
+      tech: ["Application métier de gestion des ventes à tempérament", "Les détails de licence et de déploiement sont disponibles sur demande — contactez-nous"],
       faq: [
-        { q: "SmartManager Installments est-il disponible ?", a: "Pas encore. Il est marqué « bientôt disponible ». La disponibilité, la licence et les prix seront publiés ici une fois confirmés." },
-        { q: "Que permettra-t-il de gérer ?", a: "Les ventes à tempérament, les clients, les paiements et les relances." }, SUPPORT.fr] },
+        { q: "SmartManager Installments est-il disponible ?", a: "Oui. SmartManager Installments est disponible dès maintenant. Écrivez à support@smartmanager.me pour la licence et les tarifs." },
+        { q: "Que permet-il de gérer ?", a: "Les ventes à tempérament, les clients, les paiements et les relances." }, { q: "Comment commencer ?", a: "Écrivez-nous à support@smartmanager.me et nous vous aiderons à démarrer. Les offres et les prix sont publiés sur cette page une fois confirmés." }] },
     ar: {
       benefits: ["إبقاء مبيعات التقسيط والعملاء في مكان واحد", "تتبع الدفعات وما لا يزال مستحقاً", "متابعة التحصيل بدلاً من الاعتماد على الملاحظات"],
       how: [{ title: "سجّل عملية البيع", text: "أضف العميل وعملية البيع بالتقسيط." }, { title: "تتبّع الدفعات", text: "سجّل كل دفعة عند استلامها." }, { title: "تابع التحصيل", text: "اعرف من حان موعد سداده وتابعه في وقته." }],
-      tech: ["تطبيق أعمال لإدارة مبيعات التقسيط", "ستُؤكَّد تفاصيل الترخيص والنشر قبل الإطلاق"],
+      tech: ["تطبيق أعمال لإدارة مبيعات التقسيط", "تفاصيل الترخيص والنشر متاحة عند الطلب — تواصل معنا"],
       faq: [
-        { q: "هل SmartManager Installments متاح؟", a: "ليس بعد. إنه معلَّم «قريباً». ستُنشر هنا التوفر والترخيص والأسعار عند تأكيدها." },
-        { q: "ماذا سيدير؟", a: "مبيعات التقسيط والعملاء والدفعات ومتابعات التحصيل." }, SUPPORT.ar] },
+        { q: "هل SmartManager Installments متاح؟", a: "نعم. SmartManager Installments متاح الآن. راسل support@smartmanager.me للترخيص والأسعار." },
+        { q: "ماذا يدير؟", a: "مبيعات التقسيط والعملاء والدفعات ومتابعات التحصيل." }, { q: "كيف أبدأ؟", a: "راسلنا على support@smartmanager.me وسنساعدك على البدء. وتُنشر الخطط والأسعار في هذه الصفحة بعد تأكيدها." }] },
   },
 };
 
