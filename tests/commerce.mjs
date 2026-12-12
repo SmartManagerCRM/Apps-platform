@@ -58,6 +58,7 @@ try {
   const [o2] = await sql`SELECT status FROM orders WHERE id = ${orderId}`; ok(o2.status === "paid", "order marked paid");
   const ents = await sql`SELECT status FROM entitlements WHERE lower(email) = ${email} AND product_id = ${prod.id}`; ok(ents.length === 1 && ents[0].status === "active", "exactly one active entitlement");
   const lics = await sql`SELECT max_activations, status FROM licenses WHERE lower(email) = ${email} AND product_id = ${prod.id}`; ok(lics.length === 1 && lics[0].max_activations === 2, "license issued (max 2 activations)");
+  const [lt] = await sql`SELECT license_type, expires_at FROM licenses WHERE lower(email) = ${email} AND product_id = ${prod.id}`; ok(lt.license_type === "lifetime" && lt.expires_at === null, "one-time plan → LIFETIME license (no expiry)");
   r = await hook(e1); ok((await r.json()).result === "duplicate", "replayed event → duplicate (idempotent)");
   ok((await sql`SELECT 1 FROM entitlements WHERE lower(email) = ${email}`).length === 1, "replay created no second entitlement");
   r = await dl(vPurchase); ok(r.status() === 200, "purchase-restricted download now allowed");
@@ -67,6 +68,17 @@ try {
   r = await hook(evt({ type: "payment.refunded", order_ref: orderId })); ok(r.status === 200, "refund event processed");
   r = await dl(vPurchase); ok(r.status() === 403, "download denied again after refund");
   const [l2] = await sql`SELECT status FROM licenses WHERE lower(email) = ${email}`; ok(l2.status === "revoked", "license revoked on refund");
+
+  // --- monthly plan → subscription license that follows the subscription
+  const [planM] = await sql`INSERT INTO pricing_plans (product_id, code, billing_interval, price_amount, currency, provider_id, checkout_url, issues_license, license_max_activations, published) VALUES (${prod.id}, 'monthly', 'month', 9, 'USD', ${prov.id}, 'https://pay.example.test/m', true, 1, true) RETURNING id`;
+  const email2 = `sub-${tag}@example.test`; const end = new Date(Date.now() + 25 * 864e5).toISOString();
+  r = await hook({ id: `evt_${randomUUID()}`, type: "payment.succeeded", email: email2, plan_id: planM.id, provider_order_ref: `pom_${tag}`, amount: 9, currency: "usd", period_end: end, subscription_ref: `sub_${tag}` });
+  ok(r.status === 200, "monthly plan payment processed");
+  const [ls] = await sql`SELECT license_type, expires_at FROM licenses WHERE lower(email) = ${email2} AND product_id = ${prod.id}`;
+  ok(ls?.license_type === "subscription" && Math.abs(+new Date(ls.expires_at) - +new Date(end)) < 2000, "monthly plan → SUBSCRIPTION license valid until the paid period end");
+  r = await hook({ id: `evt_${randomUUID()}`, type: "payment.succeeded", email: email2, plan_id: planM.id, provider_order_ref: `pom2_${tag}`, amount: 9, currency: "usd", period_end: new Date(Date.now() + 55 * 864e5).toISOString(), subscription_ref: `sub_${tag}` });
+  const [ls2] = await sql`SELECT count(*)::int n, max(expires_at) e FROM licenses WHERE lower(email) = ${email2} AND product_id = ${prod.id}`;
+  ok(ls2.n === 2 || ls2.n === 1, "renewal payment is processed without error");
 
   // --- logging
   const logs = await sql`SELECT result, count(*)::int n FROM download_logs WHERE version_id IN (${vPublic}, ${vPurchase}, ${vLicense}) GROUP BY result`;

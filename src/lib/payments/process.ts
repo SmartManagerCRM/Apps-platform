@@ -25,10 +25,16 @@ async function linkUser(tx: Tx, email?: string | null): Promise<string | null> {
 
 async function ensureLicense(tx: Tx, plan: Row, ent: Row, userId: string | null, email: string | null) {
   if (!plan.issues_license) return;
+  // Monthly/annual plans → subscription license (follows the subscription); one-time/lifetime plans → lifetime license.
+  const subscription = plan.billing_interval === "month" || plan.billing_interval === "year";
+  const type = subscription ? "subscription" : "lifetime";
   const [ex] = await tx`SELECT id FROM licenses WHERE entitlement_id = ${ent.id}`;
-  if (ex) return;
-  await tx`INSERT INTO licenses (user_id, email, product_id, entitlement_id, license_key, max_activations, expires_at)
-           VALUES (${userId}, ${email}, ${plan.product_id}, ${ent.id}, ${generateLicenseKey()}, ${plan.license_max_activations}, ${ent.valid_until})`;
+  if (ex) {
+    if (subscription) await tx`UPDATE licenses SET expires_at = ${ent.valid_until}, subscription_id = COALESCE(subscription_id, ${ent.subscription_id ?? null}) WHERE id = ${ex.id}`;
+    return;
+  }
+  await tx`INSERT INTO licenses (user_id, email, product_id, entitlement_id, license_key, max_activations, license_type, subscription_id, expires_at)
+           VALUES (${userId}, ${email}, ${plan.product_id}, ${ent.id}, ${generateLicenseKey()}, ${plan.license_max_activations}, ${type}, ${subscription ? (ent.subscription_id ?? null) : null}, ${subscription ? ent.valid_until : null})`;
 }
 
 /**

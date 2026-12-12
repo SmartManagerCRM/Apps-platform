@@ -5,6 +5,16 @@ import type { SessionUser } from "./session";
 const owner = (u: SessionUser, col = "e") =>
   u.emailVerified ? sql`(${sql.unsafe(col)}.user_id = ${u.id} OR lower(${sql.unsafe(col)}.email) = lower(${u.email}))` : sql`${sql.unsafe(col)}.user_id = ${u.id}`;
 
+/** A license is usable when it is active AND, by type:
+ *  lifetime → always · limited → until expires_at · subscription → while its subscription is active
+ *  (falls back to expires_at when no subscription record is linked yet). Alias must be `l`. */
+const licenseUsable = sql`l.status = 'active' AND (
+  l.license_type = 'lifetime'
+  OR (l.license_type = 'limited' AND l.expires_at > now())
+  OR (l.license_type = 'subscription' AND (CASE WHEN l.subscription_id IS NOT NULL
+        THEN EXISTS (SELECT 1 FROM subscriptions s WHERE s.id = l.subscription_id AND s.status = 'active' AND (s.current_period_end IS NULL OR s.current_period_end > now()))
+        ELSE (l.expires_at IS NULL OR l.expires_at > now()) END)))`;
+
 const activeEnt = sql`e.status = 'active' AND (e.valid_until IS NULL OR e.valid_until > now())`;
 
 export async function hasProductEntitlement(u: SessionUser, productId: string): Promise<boolean> {
@@ -14,7 +24,7 @@ export async function hasProductEntitlement(u: SessionUser, productId: string): 
 
 export async function hasActiveLicense(u: SessionUser, productId: string): Promise<boolean> {
   const verified = u.emailVerified;
-  const [r] = await sql`SELECT 1 FROM licenses l WHERE l.product_id = ${productId} AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at > now())
+  const [r] = await sql`SELECT 1 FROM licenses l WHERE l.product_id = ${productId} AND ${licenseUsable}
     AND (l.user_id = ${u.id} ${verified ? sql`OR lower(l.email) = lower(${u.email})` : sql``}) LIMIT 1`;
   return !!r;
 }
@@ -53,7 +63,7 @@ export async function myDownloads(u: SessionUser): Promise<Row[]> {
     WHERE dv.published AND d.published AND (
       d.access = 'public'
       OR (d.access = 'purchase' AND EXISTS (SELECT 1 FROM entitlements e WHERE e.product_id = d.product_id AND ${activeEnt} AND ${owner(u)}))
-      OR (d.access = 'license' AND EXISTS (SELECT 1 FROM licenses l WHERE l.product_id = d.product_id AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at > now())
+      OR (d.access = 'license' AND EXISTS (SELECT 1 FROM licenses l WHERE l.product_id = d.product_id AND ${licenseUsable}
             AND (l.user_id = ${u.id} ${u.emailVerified ? sql`OR lower(l.email) = lower(${u.email})` : sql``}))))
     ORDER BY dv.release_date DESC`;
 }

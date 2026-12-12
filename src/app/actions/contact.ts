@@ -4,6 +4,7 @@ import { sql } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp, clientIpHash } from "@/lib/request";
 import { sendMail } from "@/lib/mailer";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { isLocale } from "@/lib/i18n/config";
 
 export type ContactState = { ok?: boolean; error?: "rate" | "spam" | "server"; fields?: Partial<Record<"name" | "email" | "subject" | "message", true>> };
@@ -14,16 +15,6 @@ const schema = z.object({
   subject: z.string().trim().min(2).max(200),
   message: z.string().trim().min(10).max(5000),
 });
-
-async function turnstileOk(token: string | null, ip: string) {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true; // optional layer
-  if (!token) return false;
-  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST", body: new URLSearchParams({ secret, response: token, remoteip: ip }),
-  }).then((x) => x.json()).catch(() => ({ success: false }));
-  return !!r.success;
-}
 
 export async function submitContact(_prev: ContactState, fd: FormData): Promise<ContactState> {
   const ipHash = await clientIpHash();
@@ -41,7 +32,7 @@ export async function submitContact(_prev: ContactState, fd: FormData): Promise<
   }
   const d = parsed.data;
   // 4. Optional Cloudflare Turnstile
-  if (!(await turnstileOk(String(fd.get("cf-turnstile-response") ?? "") || null, await clientIp()))) return { error: "spam" };
+  if (!(await verifyTurnstile(String(fd.get("cf-turnstile-response") ?? "") || null, await clientIp()))) return { error: "spam" };
   // 5. Content heuristics
   const links = (d.message.match(/https?:\/\//gi) ?? []).length;
   const status = links > 3 ? "spam" : "new";

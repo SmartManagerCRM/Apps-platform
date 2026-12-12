@@ -1,3 +1,5 @@
+import { googleEnabled } from "@/lib/google";
+import { turnstileEnabled, turnstileSiteKey } from "@/lib/turnstile";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
 import { notFound, redirect } from "next/navigation";
@@ -27,7 +29,7 @@ export default async function Login({ params, searchParams }: { params: Promise<
     <AuthShell title={t.auth.signInTitle} text={t.auth.signInText}>
       {sp.reset && <p className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{t.auth.resetDone}</p>}
       {sp.error === "google" && <p className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{t.auth.errors.google}</p>}
-      <LoginForm t={t.auth} locale={locale} next={sp.next} google={!!process.env.GOOGLE_CLIENT_ID} />
+      <LoginForm t={t.auth} locale={locale} next={sp.next} google={googleEnabled()} turnstileKey={turnstileEnabled() ? turnstileSiteKey() : ""} />
     </AuthShell>
   );
 }

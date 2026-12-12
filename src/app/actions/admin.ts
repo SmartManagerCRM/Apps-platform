@@ -86,6 +86,18 @@ export async function saveResource(key: string, id: string, fd: FormData) {
     values[col] = sql.json(tr);
   }
   if (r.touch) values.updated_at = new Date();
+  if (key === "licenses") {
+    const type = String(values.license_type);
+    if (type === "lifetime") { values.expires_at = null; values.subscription_id = null; }
+    else if (type === "limited") {
+      if (!values.expires_at) return back(here, "error=Expires+at+is+required+for+a+limited-time+license");
+      if (isNew && values.status === "active" && +values.expires_at <= Date.now()) return back(here, "error=Expires+at+must+be+in+the+future+for+a+new+active+license");
+      values.subscription_id = null;
+    } else if (type === "subscription") {
+      const [sub] = await sql<Row[]>`SELECT id FROM subscriptions WHERE product_id = ${values.product_id} AND lower(email) = ${String(values.email).toLowerCase()} ORDER BY (status = 'active') DESC, created_at DESC LIMIT 1`;
+      values.subscription_id = sub?.id ?? null;
+    }
+  }
   if (key === "licenses" && isNew) {
     const { generateLicenseKey } = await import("@/lib/crypto");
     values.license_key = generateLicenseKey();

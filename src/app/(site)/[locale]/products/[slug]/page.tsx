@@ -80,7 +80,7 @@ export default async function ProductPage({ params }: P) {
               </div>
               {p.externalUrl && <p className="mt-5 flex max-w-xl items-start gap-2 text-sm text-slate-300"><Icon name="shield" className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />{t.product.independent}</p>}
             </div>
-            <div className="sm:pb-24">{p.type === "ai" || p.type === "saas" ? <AgentMock t={t.mock} locale={locale} /> : null}</div>
+            <div className="pb-8">{p.type === "ai" || p.type === "saas" ? <AgentMock t={t.mock} /> : null}</div>
           </div>
         </div>
       </section>

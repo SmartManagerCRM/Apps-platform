@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { forgotAction, loginAction, registerAction, resetAction, type AuthState } from "@/app/actions/auth";
 import { locales, localeNames } from "@/lib/i18n/config";
+import Turnstile from "./Turnstile";
 
 type T = Record<string, any>;
 const init: AuthState = {};
@@ -17,18 +18,21 @@ const Field = ({ id, label, type = "text", auto, hint, ltr = false, dv }: { id: 
 );
 const Honey = () => <div className="absolute -start-[9999px]" aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>;
 
-export function LoginForm({ t, locale, next, google, admin = false }: { t: T; locale: string; next?: string; google: boolean; admin?: boolean }) {
+export function LoginForm({ t, locale, next, google, admin = false, turnstileKey = "" }: { t: T; locale: string; next?: string; google: boolean; admin?: boolean; turnstileKey?: string }) {
   const [s, a, pending] = useActionState(loginAction, init);
   const [keep, setKeep] = useState("");
+  const [verified, setVerified] = useState(!turnstileKey); // sign-in stays disabled until Turnstile passes (when configured)
+  const [round, setRound] = useState(0);
   return (
-    <form action={(fd) => { setKeep(String(fd.get("email") ?? "")); a(fd); }} className="space-y-4">
+    <form action={(fd) => { setKeep(String(fd.get("email") ?? "")); a(fd); setRound((n) => n + 1); }} className="space-y-4">
       <input type="hidden" name="locale" value={locale} />{next && <input type="hidden" name="next" value={next} />}{admin && <input type="hidden" name="admin" value="1" />}
       <Msg state={s} t={t} />
       <Field id="email" label={t.email} type="email" auto="email" ltr dv={keep} />
       <Field id="password" label={t.password} type="password" auto="current-password" />
-      <button className="btn-primary w-full" disabled={pending}>{t.signIn}</button>
+      {turnstileKey && <Turnstile siteKey={turnstileKey} resetKey={round} onReady={setVerified} lang={locale} />}
+      <button className="btn-primary w-full" disabled={pending || !verified}>{t.signIn}</button>
       {!admin && <div className="flex items-center justify-between text-sm"><Link href={`/${locale}/forgot-password`} className="text-brand hover:underline">{t.forgot}</Link><Link href={`/${locale}/register`} className="text-brand hover:underline">{t.register}</Link></div>}
-      {google && !admin && <a href="/api/auth/google" className="btn w-full border border-slate-300 bg-white text-navy hover:bg-surface">{t.google}</a>}
+      {google && !admin && <a href={`/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="btn w-full border border-slate-300 bg-white text-navy hover:bg-surface">{t.google}</a>}
     </form>
   );
 }

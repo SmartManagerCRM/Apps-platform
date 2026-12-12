@@ -1,3 +1,4 @@
+import { turnstileEnabled, turnstileSiteKey } from "@/lib/turnstile";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ContactForm from "@/components/ContactForm";
@@ -29,7 +30,7 @@ export default async function Contact({ params }: { params: Promise<{ locale: st
     <>
       <PageHero title={t.contact.title} text={t.contact.text} />
       <section className="container-x grid gap-8 py-12 lg:grid-cols-[1.5fr_1fr] lg:py-16">
-        <ContactForm locale={locale} t={{ ...t.contact, errors: t.contact.errors }} />
+        <ContactForm locale={locale} t={{ ...t.contact, errors: t.contact.errors }} turnstileKey={turnstileEnabled() ? turnstileSiteKey() : ""} />
         <div className="space-y-4">
           {rows.map((r) => (
             <div key={r.label} className="card flex items-center gap-4 p-5">

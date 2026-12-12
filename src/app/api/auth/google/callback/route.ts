@@ -5,6 +5,8 @@ import { safeEqual } from "@/lib/crypto";
 import { env } from "@/lib/env";
 import { isLocale } from "@/lib/i18n/config";
 import { audit } from "@/lib/audit";
+import { googleEnabled, googleEndpoints, googleRedirectUri } from "@/lib/google";
+import { safeNext } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +17,9 @@ export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code"), state = req.nextUrl.searchParams.get("state"), saved = req.cookies.get("sm_oauth_state")?.value;
   if (!code || !state || !saved || !safeEqual(state, saved)) return fail();
   const id = process.env.GOOGLE_CLIENT_ID, secret = process.env.GOOGLE_CLIENT_SECRET;
-  if (!id || !secret) return fail();
+  if (!googleEnabled() || !id || !secret) return fail();
 
-  const tok = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ code, client_id: id, client_secret: secret, redirect_uri: `${env.siteUrl}/api/auth/google/callback`, grant_type: "authorization_code" }) })
+  const tok = await fetch(googleEndpoints().token, { method: "POST", body: new URLSearchParams({ code, client_id: id, client_secret: secret, redirect_uri: googleRedirectUri(), grant_type: "authorization_code" }) })
     .then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!tok?.id_token) return fail();
   // id_token received directly from Google's token endpoint over TLS (OIDC Core §3.1.3.7 permits skipping signature validation in this case)
@@ -31,7 +33,8 @@ export async function GET(req: NextRequest) {
   else await sql`UPDATE users SET google_sub = COALESCE(google_sub, ${claims.sub}), email_verified_at = COALESCE(email_verified_at, now()) WHERE id = ${u.id}`;
   await createSession(u.id);
   await audit(u.id, "user.login_google", "user", u.id);
-  const res = NextResponse.redirect(new URL(`/${locale}/account`, env.siteUrl));
-  res.cookies.delete("sm_oauth_state");
+  const dest = safeNext(req.cookies.get("sm_oauth_next")?.value ?? "", locale);
+  const res = NextResponse.redirect(new URL(dest, env.siteUrl));
+  res.cookies.delete("sm_oauth_state"); res.cookies.delete("sm_oauth_next");
   return res;
 }

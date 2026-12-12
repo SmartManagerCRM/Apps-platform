@@ -7,7 +7,8 @@ import { createSession, destroyAllSessions, destroySession, getUser } from "@/li
 import { checkEmailToken, safeNext, sendReset, sendVerification } from "@/lib/auth";
 import { sendTemplate } from "@/lib/emails";
 import { rateLimit } from "@/lib/rate-limit";
-import { clientIpHash } from "@/lib/request";
+import { clientIp, clientIpHash } from "@/lib/request";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { audit } from "@/lib/audit";
 import { isLocale, defaultLocale, type Locale } from "@/lib/i18n/config";
 
@@ -42,6 +43,8 @@ export async function loginAction(_: AuthState, fd: FormData): Promise<AuthState
   const ipHash = await clientIpHash();
   const p = z.object({ email, password: z.string().min(1).max(200) }).safeParse(Object.fromEntries(fd));
   if (!p.success) return { error: "invalid" };
+  // Cloudflare Turnstile (when configured): checked before any account lookup, for customer AND admin sign-in.
+  if (!(await verifyTurnstile(String(fd.get("cf-turnstile-response") ?? "") || null, await clientIp()))) return { error: "captcha" };
   if (!(await rateLimit(`login-ip:${ipHash}`, 20, 900)) || !(await rateLimit(`login-acct:${p.data.email}`, 10, 900))) return { error: "rate" };
   const [u] = await sql<Row[]>`SELECT * FROM users WHERE lower(email) = ${p.data.email}`;
   if (u?.locked_until && new Date(u.locked_until) > new Date()) { await verifyPassword(p.data.password, null); return { error: "locked" }; }

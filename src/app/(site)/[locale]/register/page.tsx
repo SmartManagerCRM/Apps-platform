@@ -1,3 +1,4 @@
+import { googleEnabled } from "@/lib/google";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -18,5 +19,5 @@ export default async function Register({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = await getDict(locale);
-  return <AuthShell title={t.auth.registerTitle} text={t.auth.registerText}><RegisterForm t={t.auth} locale={locale} google={!!process.env.GOOGLE_CLIENT_ID} /></AuthShell>;
+  return <AuthShell title={t.auth.registerTitle} text={t.auth.registerText}><RegisterForm t={t.auth} locale={locale} google={googleEnabled()} /></AuthShell>;
 }

@@ -1,16 +1,19 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
 import { submitContact, type ContactState } from "@/app/actions/contact";
+import Turnstile from "./Turnstile";
 
 type T = { name: string; email: string; subject: string; message: string; send: string; success: string; errors: Record<string, string> };
 
-export default function ContactForm({ t, locale }: { t: T; locale: string }) {
+export default function ContactForm({ t, locale, turnstileKey = "" }: { t: T; locale: string; turnstileKey?: string }) {
   const [state, action, pending] = useActionState<ContactState, FormData>(submitContact, {});
   const [ts, setTs] = useState("0");
+  const [verified, setVerified] = useState(!turnstileKey);
+  const [round, setRound] = useState(0);
   const [v, setV] = useState({ name: "", email: "", subject: "", message: "" });
   const submit = (fd: FormData) => {
     setV({ name: String(fd.get("name") ?? ""), email: String(fd.get("email") ?? ""), subject: String(fd.get("subject") ?? ""), message: String(fd.get("message") ?? "") });
-    action(fd);
+    action(fd); setRound((n) => n + 1);
   };
   useEffect(() => {
     setTs(String(Date.now()));
@@ -18,7 +21,6 @@ export default function ContactForm({ t, locale }: { t: T; locale: string }) {
     const pre = new URLSearchParams(window.location.search).get("subject")?.slice(0, 200);
     if (pre) setV((x) => (x.subject ? x : { ...x, subject: pre }));
   }, []);
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
   if (state.ok) return <div role="status" className="card border-emerald-200 bg-emerald-50 p-6 text-emerald-800">{t.success}</div>;
   const err = (k: "name" | "email" | "subject" | "message") => state.fields?.[k] && <p id={`${k}-err`} className="mt-1 text-xs text-rose-600">{t.errors[k]}</p>;
@@ -36,8 +38,8 @@ export default function ContactForm({ t, locale }: { t: T; locale: string }) {
       </div>
       <div><label className="label" htmlFor="c-subject">{t.subject}</label><input key={v.subject} defaultValue={v.subject} id="c-subject" name="subject" required className="input" {...a("subject")} />{err("subject")}</div>
       <div><label className="label" htmlFor="c-message">{t.message}</label><textarea key={v.message} defaultValue={v.message} id="c-message" name="message" required rows={6} className="input" {...a("message")} />{err("message")}</div>
-      {siteKey && <div className="cf-turnstile" data-sitekey={siteKey} />}
-      <button type="submit" className="btn-primary" disabled={pending}>{t.send}</button>
+      {turnstileKey && <Turnstile siteKey={turnstileKey} resetKey={round} onReady={setVerified} lang={locale} />}
+      <button type="submit" className="btn-primary" disabled={pending || !verified}>{t.send}</button>
     </form>
   );
 }

@@ -41,7 +41,7 @@ export default async function AiSolutions({ params }: { params: Promise<{ locale
               {cta && !cta.disabled && cta.external && <a href={cta.href} target="_blank" rel="noopener noreferrer" className="btn-outline">{cta.label}<Icon name="external" className="h-4 w-4" /></a>}
             </div>
           </div>
-          <div className="sm:pb-24"><AgentMock t={t.mock} locale={locale} /></div>
+          <div className="pb-8"><AgentMock t={t.mock} /></div>
         </section>
       )}
       <section className="bg-surface py-14 sm:py-20"><div className="container-x">

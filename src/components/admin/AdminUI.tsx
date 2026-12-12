@@ -1,3 +1,4 @@
+import LicenseTypeSync from "./LicenseTypeSync";
 import Link from "next/link";
 import { sql } from "@/lib/db";
 import { locales } from "@/lib/i18n/config";
@@ -33,7 +34,7 @@ function FieldInput({ f, value, opts }: { f: Field; value: any; opts: Awaited<Re
   if (f.type === "checkbox") input = <label className="flex items-center gap-2 text-sm"><input type="checkbox" name={f.name} defaultChecked={value ?? f.defaultValue === true} className="h-4 w-4 accent-brand" />{f.label}</label>;
   else if (f.type === "select") {
     const list = Array.isArray(f.options) ? f.options : f.options ? opts[f.options] : [];
-    input = <select {...common} defaultValue={value ?? ""} required={f.required}>{(f.nullable || !f.required) && <option value="">—</option>}{list.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>;
+    input = <select {...common} defaultValue={value ?? f.defaultValue ?? ""} required={f.required}>{(f.nullable || !f.required) && <option value="">—</option>}{list.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>;
   } else if (f.type === "textarea") input = <textarea {...common} rows={3} defaultValue={v} />;
   else if (f.type === "datetime") input = <input {...common} type="datetime-local" defaultValue={value ? new Date(value).toISOString().slice(0, 16) : ""} />;
   else if (f.type === "color") input = <input {...common} type="color" defaultValue={v || "#3478F6"} className="h-10 w-20 rounded-lg border border-slate-300" />;
@@ -49,6 +50,7 @@ export async function ResourceForm({ r, row, action }: { r: Resource; row: Recor
   const tr = row?.[tcol] ?? {};
   return (
     <form action={action} className="space-y-6">
+      {r.key === "licenses" && <LicenseTypeSync />}
       <div className="card grid gap-4 p-5 sm:grid-cols-2">{r.fields.map((f) => <div key={f.name} className={f.type === "textarea" || f.type === "checkbox" ? "sm:col-span-2" : ""}><FieldInput f={f} value={row?.[f.name]} opts={opts} /></div>)}</div>
       {r.translated && (
         <div className="space-y-3">

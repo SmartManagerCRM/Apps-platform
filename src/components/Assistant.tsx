@@ -26,7 +26,10 @@ function Text({ text }: { text: string }) {
 
 /** Working site assistant. Sized 1.7× the original illustration (224px → 380px wide). */
 export default function Assistant({ t, locale, className = "" }: { t: Dict["mock"]; locale: string; className?: string }) {
-  const [open, setOpen] = useState(true);
+  // Floating widget. Server render = collapsed launcher (no hydration mismatch); after mount we restore the visitor's choice
+  // (expanded on desktop by default, collapsed on small screens). The choice is remembered across pages.
+  const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([{ from: "bot", text: t.hello }]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,8 +38,16 @@ export default function Assistant({ t, locale, className = "" }: { t: Dict["mock
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const rec = useRef<any>(null);
+  const focusOnOpen = useRef(false);
 
-  useEffect(() => { setCanSpeak(!!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)); }, []);
+  useEffect(() => {
+    setCanSpeak(!!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition));
+    let saved: string | null = null; try { saved = localStorage.getItem("sm_assistant"); } catch { /* storage blocked */ }
+    setOpen(saved ? saved === "open" : window.matchMedia("(min-width: 768px)").matches);
+    setReady(true);
+  }, []);
+  useEffect(() => { if (open && focusOnOpen.current) { focusOnOpen.current = false; input.current?.focus({ preventScroll: true }); } }, [open]);
+  function setState(v: boolean) { setOpen(v); try { localStorage.setItem("sm_assistant", v ? "open" : "min"); } catch { /* storage blocked */ } }
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy]);
 
   async function ask(q: string, intent?: Intent) {
@@ -70,23 +81,28 @@ export default function Assistant({ t, locale, className = "" }: { t: Dict["mock
   const quick: [string, string, Intent][] = [[t.orderNow, "cart", "order"], [t.bookService, "calendar", "book"], [t.getInfo, "chat", "info"]];
   const fresh = msgs.length === 1;
 
+  const dock = "fixed bottom-4 end-4 z-40 print:hidden sm:bottom-6 sm:end-6";
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} aria-label={t.openAssistant} title={t.openAssistant}
-        className={`grid h-16 w-16 place-items-center rounded-full bg-brand text-white shadow-2xl ring-4 ring-white/20 transition hover:scale-105 hover:bg-brand-600 ${className}`}>
-        <Icon name="bot" className="h-8 w-8" />
-      </button>
+      <div className={dock} style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <button type="button" onClick={() => { focusOnOpen.current = true; setState(true); }} aria-label={t.openAssistant} title={t.openAssistant} aria-expanded="false"
+          className={`grid h-16 w-16 place-items-center rounded-full bg-brand text-white shadow-2xl ring-4 ring-white/30 transition duration-300 hover:scale-105 hover:bg-brand-600 ${ready ? "opacity-100" : "opacity-0"}`}>
+          <Icon name="bot" className="h-8 w-8" />
+        </button>
+      </div>
     );
   }
 
   return (
-    <section aria-label={t.assistant} className={`flex h-[440px] w-[380px] max-w-[calc(100vw-2rem)] flex-col rounded-3xl bg-white text-navy shadow-2xl ${className}`}>
+    <div className={dock} style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <section aria-label={t.assistant} onKeyDown={(e) => { if (e.key === "Escape") setState(false); }}
+      className={`flex h-[min(440px,calc(100dvh-7rem))] w-[380px] max-w-[calc(100vw-2rem)] flex-col rounded-3xl bg-white text-navy shadow-2xl ring-1 ring-slate-900/10 ${className}`}>
       <header className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <span className="flex items-center gap-2.5 text-[15px] font-semibold">
           <span className="grid h-8 w-8 place-items-center rounded-full bg-brand text-white"><Icon name="bot" className="h-[18px] w-[18px]" /></span>{t.assistant}
         </span>
-        <button type="button" onClick={() => setOpen(false)} aria-label={t.closeAssistant} title={t.closeAssistant} className="grid h-8 w-8 place-items-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-navy">
-          <Icon name="x" className="h-[18px] w-[18px]" />
+        <button type="button" onClick={() => setState(false)} aria-label={t.closeAssistant} title={t.closeAssistant} aria-expanded="true" className="grid h-8 w-8 place-items-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-navy">
+          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>
         </button>
       </header>
 
@@ -130,5 +146,6 @@ export default function Assistant({ t, locale, className = "" }: { t: Dict["mock
         <p className="mt-1.5 px-1 text-center text-[11px] text-slate-400">{t.assistantNote}</p>
       </form>
     </section>
+    </div>
   );
 }

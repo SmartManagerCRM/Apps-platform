@@ -16,13 +16,22 @@ const lastBot = async (scope) => { // scope = one assistant widget (a page can h
   return bubbles.last().innerText();
 };
 
-// ── Assistant: size + English chat
+// ── Assistant: floating widget (always the same corner, margin from the edge, minimize/restore, remembered)
 let p = await open("/en");
-const asst = p.locator("section[aria-label='AI Assistant']").first();
-const sz = await asst.boundingBox(); ok(sz.width >= 375 && sz.width <= 385 && sz.height >= 430, `assistant is 1.7× larger (${Math.round(sz.width)}×${Math.round(sz.height)}px, was 224px wide)`);
+const asst = p.locator("section[aria-label='AI Assistant']");
+ok(await asst.count() === 1, "exactly one assistant on the page (floating, not embedded in sections)");
+const vp = p.viewportSize(); let sz = await asst.boundingBox();
+ok(sz.width >= 375 && sz.width <= 385 && sz.height >= 430, `assistant window is 1.7× larger (${Math.round(sz.width)}×${Math.round(sz.height)}px, was 224px wide)`);
+const gapR = vp.width - (sz.x + sz.width), gapB = vp.height - (sz.y + sz.height);
+ok(gapR >= 20 && gapB >= 20 && gapR <= 40, `bottom-right corner with breathing room (${Math.round(gapR)}px from right, ${Math.round(gapB)}px from bottom)`);
+ok(await asst.evaluate((e) => getComputedStyle(e.parentElement).position) === "fixed", "position is fixed (floats above the page)");
+await p.mouse.wheel(0, 2500); await p.waitForTimeout(400); const sz2 = await asst.boundingBox();
+ok(Math.abs(sz2.x - sz.x) < 1 && Math.abs(sz2.y - sz.y) < 1, "stays in the exact same corner after scrolling the page");
+await p.goto(BASE + "/en/products", { waitUntil: "networkidle" }); await p.waitForTimeout(1200);
+const sz3 = await p.locator("section[aria-label='AI Assistant']").boundingBox(); ok(Math.abs(sz3.x - sz.x) < 1 && Math.abs(sz3.y - sz.y) < 1, "same corner on every page (products page)");
+await p.goto(BASE + "/en", { waitUntil: "networkidle" }); await p.waitForTimeout(1200);
 await asst.getByRole("button", { name: "Order Now" }).click(); let r = await lastBot(asst);
 ok(/AI Agent/i.test(r), "“Order Now” explains ordering via the AI Agent"); ok(await asst.locator("a[href^='https://ai-agent.smartmanager.me']").count() >= 1, "…with a working link to the AI Agent site");
-await asst.getByRole("button", { name: "Open the AI Agent" }).count();
 await asst.locator("input").fill("how much does the clinic cost?"); await asst.locator("input").press("Enter"); r = await lastBot(asst);
 ok(/pric|plans|quote/i.test(r), "typing a question + Enter gets a pricing answer");
 await asst.locator("input").fill("tell me about SmartManager Clinic"); await asst.getByRole("button", { name: "Send" }).click(); r = await lastBot(asst);
@@ -32,9 +41,16 @@ await asst.locator("input").fill("how do I reach support?"); await asst.locator(
 ok(/support@smartmanager\.me/.test(r) && /\+216 27 67 97 97/.test(r), "contact question → real support email and phone");
 await asst.locator("input").fill("can I get a refund?"); await asst.locator("input").press("Enter"); r = await lastBot(asst); ok(/refund/i.test(r), "refund question answered");
 await asst.locator("input").fill("zzqx blorptastic"); await asst.locator("input").press("Enter"); r = await lastBot(asst); ok(/couldn.t find|contact/i.test(r), "unknown question → honest fallback, no invented answer");
-await asst.getByRole("button", { name: "Close assistant" }).click(); ok(await p.getByRole("button", { name: "Open the AI assistant" }).count() === 1, "close button collapses the window to a launcher");
-await p.getByRole("button", { name: "Open the AI assistant" }).click(); ok(await p.locator("section[aria-label='AI Assistant']").count() >= 1, "launcher reopens the assistant");
-const ml = await asst.getByRole("button", { name: "Get Information" }).count(); ok(ml === 0, "quick buttons disappear after the conversation starts (history kept)");
+// minimize → launcher in the same corner → remembered on other pages and after reload → restore keeps the conversation
+await asst.getByRole("button", { name: "Minimize the assistant" }).click(); await p.waitForTimeout(300);
+const launcher = p.getByRole("button", { name: "Open the AI assistant" }); const lb = await launcher.boundingBox();
+ok(await launcher.count() === 1 && vp.width - (lb.x + lb.width) >= 20 && vp.height - (lb.y + lb.height) >= 20, "minimize reduces it to a round launcher in the same corner");
+await p.goto(BASE + "/en/faq", { waitUntil: "networkidle" }); await p.waitForTimeout(1200);
+ok(await p.getByRole("button", { name: "Open the AI assistant" }).count() === 1 && await p.locator("section[aria-label='AI Assistant']").count() === 0, "minimized state is remembered on other pages");
+await p.getByRole("button", { name: "Open the AI assistant" }).click(); await p.waitForTimeout(300);
+ok(await p.locator("section[aria-label='AI Assistant']").count() === 1, "launcher restores the window");
+await p.keyboard.press("Escape"); await p.waitForTimeout(300); ok(await p.getByRole("button", { name: "Open the AI assistant" }).count() === 1, "Escape minimizes it too");
+await p.getByRole("button", { name: "Open the AI assistant" }).click();
 
 // ── Dashboard preview tabs + toggles
 p = await open("/en"); const nav = p.locator("nav[aria-label='Dashboard preview']").first();
@@ -47,25 +63,33 @@ await nav.getByRole("button", { name: "Dashboard" }).click(); ok(await p.locator
 
 // ── Notify me (replaces the dead “Coming soon” buttons)
 p = await open("/en/products");
-ok(await p.locator("[aria-disabled=true], button[disabled]").count() === 0, "no disabled / dead buttons left on the products page");
+ok(await p.locator("main [aria-disabled=true], main button[disabled]").count() === 0, "no disabled / dead buttons left on the products page");
 const notify = p.getByRole("link", { name: "Notify me" }); ok(await notify.count() >= 4, `coming-soon cards have a working “Notify me” link (${await notify.count()})`);
 await notify.first().click(); await p.waitForURL(/\/en\/contact\?subject=/); await p.waitForTimeout(500);
 ok(/Notify me: SmartManager/.test(await p.inputValue("#c-subject")), "contact form opens with the subject prefilled");
 p = await open("/en/products/smartmanager-clinic"); ok(await p.getByRole("link", { name: "Notify me" }).count() >= 1 && await p.locator("[aria-disabled=true]").count() === 0, "product page hero has “Notify me”, not a dead button");
 
-// ── French + Arabic assistant
-p = await open("/fr"); let fa = p.locator("section[aria-label='Assistant IA']").first();
+// ── French + Arabic assistant (Arabic: mirrored to the bottom-LEFT corner)
+p = await open("/fr"); const fa = p.locator("section[aria-label='Assistant IA']");
 await fa.getByRole("button", { name: "Commander" }).click(); r = await lastBot(fa); ok(/AI Agent/.test(r) && /commander|commande/i.test(r), "FR: « Commander » répond en français");
 await fa.locator("input").fill("Bonjour"); await fa.locator("input").press("Enter"); r = await lastBot(fa); ok(/Bonjour|renseigner/i.test(r), "FR: greeting answered");
-p = await open("/ar"); const aa = p.locator("section[aria-label='المساعد الذكي']").first();
-ok(await p.locator("html[dir=rtl]").count() === 1 && (await aa.boundingBox()).width >= 375, "AR: RTL page, assistant 380px wide");
-await aa.getByRole("button", { name: "اطلب الآن" }).click(); r = await lastBot(aa); ok(/AI Agent/.test(r) && /[؀-ۿ]/.test(r), "AR: «اطلب الآن» يرد بالعربية");
+await fa.getByRole("button", { name: "Réduire l’assistant" }).click(); ok(await p.getByRole("button", { name: "Ouvrir l’assistant IA" }).count() === 1, "FR: minimize works");
+p = await open("/ar"); const aa = p.locator("section[aria-label='المساعد الذكي']"); const ab = await aa.boundingBox(); const avp = p.viewportSize();
+ok(await p.locator("html[dir=rtl]").count() === 1 && ab.width >= 375, "AR: RTL page, assistant 380px wide");
+ok(ab.x >= 20 && ab.x <= 40 && avp.width - (ab.x + ab.width) > 400 && avp.height - (ab.y + ab.height) >= 20, `AR: floats in the bottom-LEFT corner with margin (${Math.round(ab.x)}px from left)`);
+await aa.getByRole("button", { name: "اطلب الآن" }).click(); r = await lastBot(aa); ok(/AI Agent/.test(r) && /[\u0600-\u06FF]/.test(r), "AR: «اطلب الآن» يرد بالعربية");
 await aa.locator("input").fill("كيف أتواصل معكم؟"); await aa.locator("input").press("Enter"); r = await lastBot(aa); ok(/support@smartmanager\.me/.test(r), "AR: contact question answered");
+await aa.getByRole("button", { name: "تصغير المساعد" }).click(); await p.waitForTimeout(300);
+const al = await p.getByRole("button", { name: "افتح المساعد الذكي" }).boundingBox(); ok(al && al.x >= 20 && al.x <= 40, "AR: minimized launcher stays bottom-left with margin");
 
-// ── Mobile
-p = await open("/en", { width: 390, height: 800 }); const ms = p.locator("section[aria-label='AI Assistant']").first();
-const mb = await ms.boundingBox(); ok(mb && mb.width <= 390 && mb.x >= 0, `mobile: assistant fits the screen (${Math.round(mb.width)}px)`);
-ok((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "mobile: no horizontal overflow with the larger assistant");
+// ── Mobile: collapsed by default (saves space), opens to fit the screen with margins
+p = await open("/en", { width: 390, height: 800 });
+ok(await p.getByRole("button", { name: "Open the AI assistant" }).count() === 1, "mobile: starts as a small launcher");
+const ml = await p.getByRole("button", { name: "Open the AI assistant" }).boundingBox(); ok(390 - (ml.x + ml.width) >= 12 && 800 - (ml.y + ml.height) >= 12, "mobile: launcher has margin from the corner");
+await p.getByRole("button", { name: "Open the AI assistant" }).click(); await p.waitForTimeout(300);
+const ms = p.locator("section[aria-label='AI Assistant']"); const mb = await ms.boundingBox();
+ok(mb.x >= 8 && mb.x + mb.width <= 382 && mb.y >= 8, `mobile: window fits the screen with margins (${Math.round(mb.width)}px wide)`);
+ok((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "mobile: no horizontal overflow");
 await ms.getByRole("button", { name: "Order Now" }).click(); r = await lastBot(ms); ok(/AI Agent/.test(r), "mobile: assistant works");
 
 ok(errs.length === 0, `no page errors (${errs.slice(0, 2).join(" | ") || "none"})`);

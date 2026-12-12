@@ -50,7 +50,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               {t.home.chips.map((c) => <li key={c} className="flex items-center gap-2"><Icon name="check" className="h-4 w-4 text-cyan" />{c}</li>)}
             </ul>
           </div>
-          <div className="sm:pb-24"><HeroVisual t={t.mock} locale={locale} /></div>
+          <div className="pb-8"><HeroVisual t={t.mock} /></div>
         </div>
       </section>
 
@@ -88,7 +88,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 {fcta && !fcta.disabled && fcta.external && <a href={fcta.href} target="_blank" rel="noopener noreferrer" className="btn-ghost-dark">{fcta.label}<Icon name="external" className="h-4 w-4" /></a>}
               </div>
             </div>
-            <div className="sm:pb-24"><AgentMock t={t.mock} locale={locale} /></div>
+            <div className="pb-8"><AgentMock t={t.mock} /></div>
           </div>
         </section>
       )}

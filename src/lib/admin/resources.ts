@@ -122,13 +122,16 @@ export const resources: Record<string, Resource> = {
   },
   licenses: {
     key: "licenses", table: "licenses", module: "licenses", title: "License records", singular: "license",
-    select: "l.id, l.license_key, l.status, l.email, l.expires_at, l.max_activations, p.slug AS product", orderBy: "l.created_at DESC",
+    select: "l.id, l.license_key, l.license_type, l.status, l.email, l.expires_at, l.max_activations, p.slug AS product", orderBy: "l.created_at DESC",
     description: "Licenses are normally issued automatically after verified payment. Manual records are for support cases and are audited.",
-    columns: [{ key: "license_key", label: "Key" }, { key: "product", label: "Product" }, { key: "email", label: "Email" }, { key: "status", label: "Status" }, { key: "expires_at", label: "Expires" }],
+    columns: [{ key: "license_key", label: "Key" }, { key: "product", label: "Product" }, { key: "email", label: "Email" }, { key: "license_type", label: "Type" }, { key: "status", label: "Status" }, { key: "expires_at", label: "Expires" }],
     fields: [
       { name: "product_id", label: "Product", type: "select", options: "products", required: true }, { name: "email", label: "Customer email", type: "text", required: true },
+      { name: "license_type", label: "License type", type: "select", required: true, defaultValue: "lifetime",
+        help: "Lifetime: never expires. Limited time: expires on the date below. Subscription: valid while the customer's subscription for this product is active (linked automatically by email).",
+        options: [{ value: "lifetime", label: "Lifetime license — never expires" }, { value: "limited", label: "Limited-time license — expires on a date" }, { value: "subscription", label: "Subscription license — valid while the subscription is active" }] },
       { name: "status", label: "Status", type: "select", options: o("active", "revoked", "expired"), required: true }, { name: "max_activations", label: "Max device activations", type: "number", defaultValue: 1 },
-      { name: "expires_at", label: "Expires at", type: "datetime", nullable: true },
+      { name: "expires_at", label: "Expires at", type: "datetime", nullable: true, help: "Required for limited-time licenses. Ignored for lifetime licenses. For subscription licenses it is only used until the subscription is linked." },
     ],
   },
 };

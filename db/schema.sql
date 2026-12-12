@@ -175,8 +175,15 @@ CREATE TABLE IF NOT EXISTS licenses (
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','revoked','expired')),
   max_activations int NOT NULL DEFAULT 1,
   expires_at timestamptz,
+  license_type text NOT NULL DEFAULT 'lifetime' CHECK (license_type IN ('lifetime','limited','subscription')),
+  subscription_id uuid REFERENCES subscriptions(id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Upgrade path for databases created before license types existed (idempotent).
+ALTER TABLE licenses ADD COLUMN IF NOT EXISTS license_type text NOT NULL DEFAULT 'lifetime' CHECK (license_type IN ('lifetime','limited','subscription'));
+ALTER TABLE licenses ADD COLUMN IF NOT EXISTS subscription_id uuid REFERENCES subscriptions(id) ON DELETE SET NULL;
+UPDATE licenses l SET license_type = 'subscription', subscription_id = e.subscription_id FROM entitlements e WHERE l.entitlement_id = e.id AND e.subscription_id IS NOT NULL AND l.license_type = 'lifetime' AND l.subscription_id IS NULL;
+UPDATE licenses SET license_type = 'limited' WHERE license_type = 'lifetime' AND expires_at IS NOT NULL;
 CREATE TABLE IF NOT EXISTS license_activations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   license_id uuid NOT NULL REFERENCES licenses(id) ON DELETE CASCADE,
