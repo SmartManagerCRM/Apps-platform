@@ -26,7 +26,8 @@ function tokens(s: string): string[] {
 /** Short keywords match whole words; longer ones (or phrases) match as substrings, so stems like "telecharg" work. */
 const has = (q: string, words: string[]) => {
   const n = " " + normalize(q) + " ";
-  return words.some((w) => { const nw = normalize(w); return nw.length > 4 || nw.includes(" ") ? n.includes(nw) : n.includes(" " + nw + " "); });
+  // "=word" forces a whole-word match (e.g. "=install" must not match "installments")
+  return words.some((w) => { const whole = w.startsWith("="); const nw = normalize(whole ? w.slice(1) : w); return !whole && (nw.length > 4 || nw.includes(" ")) ? n.includes(nw) : n.includes(" " + nw + " "); });
 };
 
 // ───────────────────────── localized copy
@@ -102,7 +103,7 @@ const KW: Record<string, string[]> = {
   info: ["information", "info", "about", "who are you", "what is smartmanager", "what do you do", "a propos", "qui etes", "qui sommes", "que faites", "معلومات", "عن الشركه", "من انتم", "ماذا تفعلون"],
   contact: ["contact", "support", "email", "phone", "call", "reach", "help", "assistance", "joindre", "telephone", "appeler", "aide", "اتصال", "تواصل", "دعم", "هاتف", "بريد", "مساعده", "ساعدني"],
   pricing: ["price", "prices", "pricing", "cost", "how much", "plan", "plans", "free", "quote", "prix", "tarif", "tarifs", "combien", "cout", "gratuit", "devis", "سعر", "اسعار", "تكلفه", "كم", "مجاني", "عرض سعر"],
-  download: ["download", "install", "telecharg", "installer", "تنزيل", "تحميل", "نزل"],
+  download: ["download", "=install", "=installation", "telecharg", "=installer", "تنزيل", "تحميل", "نزل"],
   account: ["account", "login", "log in", "sign in", "sign up", "register", "password", "compte", "connexion", "se connecter", "inscription", "mot de passe", "حساب", "تسجيل", "كلمه المرور", "دخول"],
   refund: ["refund", "money back", "rembours", "استرداد", "استرجاع"],
   subscription: ["subscription", "subscribe", "cancel", "renew", "abonnement", "resilier", "annuler", "renouvel", "اشتراك", "الغاء", "تجديد"],
