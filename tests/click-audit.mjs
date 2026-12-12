@@ -9,6 +9,13 @@ const problems = []; let checked = 0;
 const flag = (where, what, why) => problems.push({ where, what: what.replace(/\s+/g, " ").slice(0, 70), why });
 
 const b = await chromium.launch();
+// Resilient navigation: retries, and does not require the network to ever be completely idle.
+async function go(page, url) {
+  for (let i = 0; i < 3; i++) {
+    try { const r = await page.goto(url, { waitUntil: "load", timeout: 45000 }); await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(700); return r; }
+    catch (e) { if (i === 2) throw e; await page.waitForTimeout(1500); }
+  }
+}
 const linkStatus = new Map();
 async function checkHref(abs) {
   if (linkStatus.has(abs)) return linkStatus.get(abs);
@@ -21,7 +28,7 @@ for (const loc of LOCALES) for (const path of PATHS) {
   const url = `${BASE}/${loc}${path}`;
   const ctx = await b.newContext({ viewport: { width: 1366, height: 800 } });
   const page = await ctx.newPage();
-  const resp = await page.goto(url, { waitUntil: "networkidle" });
+  const resp = await go(page, url);
   if (resp.status() >= 400) { flag(url, "(page)", `HTTP ${resp.status()}`); await ctx.close(); continue; }
   const where = `${loc}${path || "/"}`;
 
@@ -46,7 +53,7 @@ for (const loc of LOCALES) for (const path of PATHS) {
     if (info.type === "submit" || (info.tag === "BUTTON" && info.inForm && info.type !== "button")) continue; // form submit: not clicked here
     checked++;
     // fresh page per element so earlier clicks don't change state
-    const p2 = await ctx.newPage(); await p2.goto(url, { waitUntil: "networkidle" });
+    const p2 = await ctx.newPage(); await go(p2, url);
     const all = await p2.$$("button:not([disabled]), [role=button], [role=tab], summary, [class*=cursor-pointer]");
     const el = all[i]; if (!el) { await p2.close(); continue; }
     await p2.evaluate(() => { window.__muts = 0; window.__reqs = 0; new MutationObserver((m) => { window.__muts += m.length; }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); });
