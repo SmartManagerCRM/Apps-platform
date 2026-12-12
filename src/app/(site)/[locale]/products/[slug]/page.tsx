@@ -26,6 +26,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 const money = (locale: string, amount: number, currency: string) =>
   new Intl.NumberFormat(locale === "ar" ? "ar-u-nu-latn" : locale, { style: "currency", currency, maximumFractionDigits: amount % 1 ? 2 : 0 }).format(amount);
 
+export async function generateStaticParams() { return []; }
+
 export default async function ProductPage({ params }: P) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
@@ -78,7 +80,7 @@ export default async function ProductPage({ params }: P) {
               </div>
               {p.externalUrl && <p className="mt-5 flex max-w-xl items-start gap-2 text-sm text-slate-300"><Icon name="shield" className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />{t.product.independent}</p>}
             </div>
-            <div className="pb-8">{p.type === "ai" || p.type === "saas" ? <AgentMock t={t.mock} /> : null}</div>
+            <div className="sm:pb-24">{p.type === "ai" || p.type === "saas" ? <AgentMock t={t.mock} locale={locale} /> : null}</div>
           </div>
         </div>
       </section>

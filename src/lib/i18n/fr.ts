@@ -23,7 +23,7 @@ const fr: Dict = {
   common: {
     learnMore: "En savoir plus", viewDetails: "Voir les détails", exploreProducts: "Découvrir nos produits", discoverAI: "Découvrir les solutions IA",
     exploreProduct: "Découvrir le produit", visitProduct: "Visiter le produit", subscribe: "S’abonner", buy: "Acheter une licence", download: "Télécharger",
-    contactSales: "Nous contacter", comingSoon: "Bientôt disponible", send: "Envoyer le message", save: "Enregistrer", cancel: "Annuler", back: "Retour",
+    contactSales: "Nous contacter", comingSoon: "Bientôt disponible", notifyMe: "Me prévenir", send: "Envoyer le message", save: "Enregistrer", cancel: "Annuler", back: "Retour",
     search: "Rechercher", all: "Tous", none: "Aucun", yes: "Oui", no: "Non", loading: "Chargement…", or: "ou", home: "Accueil",
     notFoundTitle: "Page introuvable", notFoundText: "La page que vous recherchez n’existe pas ou a été déplacée.", backHome: "Retour à l’accueil",
     errorTitle: "Une erreur s’est produite", errorText: "Une erreur inattendue est survenue. Veuillez réessayer.", retry: "Réessayer",
@@ -63,6 +63,10 @@ const fr: Dict = {
     overview: "Aperçu de l’activité", revenue: "Chiffre d’affaires", assistant: "Assistant IA", hello: "Bonjour ! Comment puis-je vous aider ?",
     orderNow: "Commander", bookService: "Réserver un service", getInfo: "Obtenir des informations", typeMessage: "Écrivez un message…",
     sample: "Aperçu illustratif de l’interface",
+    send: "Envoyer", mic: "Saisie vocale", listening: "J’écoute…", closeAssistant: "Fermer l’assistant", openAssistant: "Ouvrir l’assistant IA",
+    typing: "Écrit…", assistantNote: "Les réponses proviennent des informations publiées par SmartManager.", assistantError: "Désolé, une erreur s’est produite. Réessayez ou contactez support@smartmanager.me.",
+    paid: "Payée", preparing: "En préparation", fresh: "Nouvelle", visits: "visites", notifications: "Notifications de commande", autoReply: "Réponses automatiques IA", voiceOrdering: "Commande vocale",
+    weekly: "8 dernières semaines",
   },
   catalog: {
     title: "Découvrez la gamme de produits SmartManager",

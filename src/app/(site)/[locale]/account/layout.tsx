@@ -8,6 +8,7 @@ import { getUser } from "@/lib/session";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
+export const dynamic = "force-dynamic"; // per-user page: never cached or shared
 export default async function AccountLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

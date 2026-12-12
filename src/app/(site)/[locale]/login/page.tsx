@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { ...buildMetadata({ locale, path: "/login", title: `${t.auth.signInTitle} | SmartManager`, description: t.auth.signInText, noindex: true }), referrer: "no-referrer" };
 }
 
+export const dynamic = "force-dynamic"; // per-user page: never cached or shared
 export default async function Login({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ next?: string; reset?: string; error?: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

@@ -13,6 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { ...buildMetadata({ locale, path: "/forgot-password", title: `${t.auth.forgotTitle} | SmartManager`, description: t.auth.forgotText, noindex: true }), referrer: "no-referrer" };
 }
 
+export const dynamic = "force-dynamic"; // per-user page: never cached or shared
 export default async function Forgot({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

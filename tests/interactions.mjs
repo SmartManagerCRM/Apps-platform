@@ -1,0 +1,72 @@
+// Interactive behaviour: AI assistant (EN/FR/AR), dashboard preview tabs/toggles, "Notify me" flow.
+// Run: BASE=http://localhost:3100 node tests/interactions.mjs   (works against any deployed URL; read-only)
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright");
+const BASE = process.env.BASE ?? "http://localhost:3100";
+let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(`${c ? "PASS" : "FAIL"}  ${m}`); };
+const b = await chromium.launch(); const errs = [];
+const open = async (path, vp = { width: 1440, height: 900 }) => { const ctx = await b.newContext({ viewport: vp }); const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message)); await p.goto(BASE + path, { waitUntil: "networkidle" }); await p.waitForTimeout(1200); /* let React hydrate before clicking */ return p; };
+const counts = new WeakMap();
+const lastBot = async (scope) => { // scope = one assistant widget (a page can hold several)
+  const prev = counts.get(scope) ?? 1; // the greeting is message #1
+  const bubbles = scope.locator("[data-from=bot]");
+  await scope.page().waitForFunction(() => true);
+  for (let i = 0; i < 150 && (await bubbles.count()) <= prev; i++) await scope.page().waitForTimeout(100);
+  counts.set(scope, await bubbles.count());
+  return bubbles.last().innerText();
+};
+
+// ── Assistant: size + English chat
+let p = await open("/en");
+const asst = p.locator("section[aria-label='AI Assistant']").first();
+const sz = await asst.boundingBox(); ok(sz.width >= 375 && sz.width <= 385 && sz.height >= 430, `assistant is 1.7× larger (${Math.round(sz.width)}×${Math.round(sz.height)}px, was 224px wide)`);
+await asst.getByRole("button", { name: "Order Now" }).click(); let r = await lastBot(asst);
+ok(/AI Agent/i.test(r), "“Order Now” explains ordering via the AI Agent"); ok(await asst.locator("a[href^='https://ai-agent.smartmanager.me']").count() >= 1, "…with a working link to the AI Agent site");
+await asst.getByRole("button", { name: "Open the AI Agent" }).count();
+await asst.locator("input").fill("how much does the clinic cost?"); await asst.locator("input").press("Enter"); r = await lastBot(asst);
+ok(/pric|plans|quote/i.test(r), "typing a question + Enter gets a pricing answer");
+await asst.locator("input").fill("tell me about SmartManager Clinic"); await asst.getByRole("button", { name: "Send" }).click(); r = await lastBot(asst);
+ok(/Clinic/i.test(r) && /coming soon/i.test(r), "asks about a product → product answer with its real status");
+ok(await asst.locator("a:has-text('Notify me')").count() >= 1, "…offers a working “Notify me” link");
+await asst.locator("input").fill("how do I reach support?"); await asst.locator("input").press("Enter"); r = await lastBot(asst);
+ok(/support@smartmanager\.me/.test(r) && /\+216 27 67 97 97/.test(r), "contact question → real support email and phone");
+await asst.locator("input").fill("can I get a refund?"); await asst.locator("input").press("Enter"); r = await lastBot(asst); ok(/refund/i.test(r), "refund question answered");
+await asst.locator("input").fill("zzqx blorptastic"); await asst.locator("input").press("Enter"); r = await lastBot(asst); ok(/couldn.t find|contact/i.test(r), "unknown question → honest fallback, no invented answer");
+await asst.getByRole("button", { name: "Close assistant" }).click(); ok(await p.getByRole("button", { name: "Open the AI assistant" }).count() === 1, "close button collapses the window to a launcher");
+await p.getByRole("button", { name: "Open the AI assistant" }).click(); ok(await p.locator("section[aria-label='AI Assistant']").count() >= 1, "launcher reopens the assistant");
+const ml = await asst.getByRole("button", { name: "Get Information" }).count(); ok(ml === 0, "quick buttons disappear after the conversation starts (history kept)");
+
+// ── Dashboard preview tabs + toggles
+p = await open("/en"); const nav = p.locator("nav[aria-label='Dashboard preview']").first();
+await nav.getByRole("button", { name: "Orders" }).click(); ok(await p.locator("text=#1042").first().isVisible(), "dashboard tab “Orders” shows sample orders");
+await nav.getByRole("button", { name: "Customers" }).click(); ok(await p.locator("text=visits").first().isVisible(), "tab “Customers” works");
+await nav.getByRole("button", { name: "Analytics" }).click(); ok(await p.locator("text=Last 8 weeks").first().isVisible(), "tab “Analytics” works");
+await nav.getByRole("button", { name: "Settings" }).click(); const sw = p.locator("button[role=switch]").first(); const before = await sw.getAttribute("aria-checked"); await sw.click();
+ok((await sw.getAttribute("aria-checked")) !== before, "settings toggle switches on/off");
+await nav.getByRole("button", { name: "Dashboard" }).click(); ok(await p.locator("text=Business Overview").first().isVisible(), "tab “Dashboard” returns to the overview");
+
+// ── Notify me (replaces the dead “Coming soon” buttons)
+p = await open("/en/products");
+ok(await p.locator("[aria-disabled=true], button[disabled]").count() === 0, "no disabled / dead buttons left on the products page");
+const notify = p.getByRole("link", { name: "Notify me" }); ok(await notify.count() >= 4, `coming-soon cards have a working “Notify me” link (${await notify.count()})`);
+await notify.first().click(); await p.waitForURL(/\/en\/contact\?subject=/); await p.waitForTimeout(500);
+ok(/Notify me: SmartManager/.test(await p.inputValue("#c-subject")), "contact form opens with the subject prefilled");
+p = await open("/en/products/smartmanager-clinic"); ok(await p.getByRole("link", { name: "Notify me" }).count() >= 1 && await p.locator("[aria-disabled=true]").count() === 0, "product page hero has “Notify me”, not a dead button");
+
+// ── French + Arabic assistant
+p = await open("/fr"); let fa = p.locator("section[aria-label='Assistant IA']").first();
+await fa.getByRole("button", { name: "Commander" }).click(); r = await lastBot(fa); ok(/AI Agent/.test(r) && /commander|commande/i.test(r), "FR: « Commander » répond en français");
+await fa.locator("input").fill("Bonjour"); await fa.locator("input").press("Enter"); r = await lastBot(fa); ok(/Bonjour|renseigner/i.test(r), "FR: greeting answered");
+p = await open("/ar"); const aa = p.locator("section[aria-label='المساعد الذكي']").first();
+ok(await p.locator("html[dir=rtl]").count() === 1 && (await aa.boundingBox()).width >= 375, "AR: RTL page, assistant 380px wide");
+await aa.getByRole("button", { name: "اطلب الآن" }).click(); r = await lastBot(aa); ok(/AI Agent/.test(r) && /[؀-ۿ]/.test(r), "AR: «اطلب الآن» يرد بالعربية");
+await aa.locator("input").fill("كيف أتواصل معكم؟"); await aa.locator("input").press("Enter"); r = await lastBot(aa); ok(/support@smartmanager\.me/.test(r), "AR: contact question answered");
+
+// ── Mobile
+p = await open("/en", { width: 390, height: 800 }); const ms = p.locator("section[aria-label='AI Assistant']").first();
+const mb = await ms.boundingBox(); ok(mb && mb.width <= 390 && mb.x >= 0, `mobile: assistant fits the screen (${Math.round(mb.width)}px)`);
+ok((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "mobile: no horizontal overflow with the larger assistant");
+await ms.getByRole("button", { name: "Order Now" }).click(); r = await lastBot(ms); ok(/AI Agent/.test(r), "mobile: assistant works");
+
+ok(errs.length === 0, `no page errors (${errs.slice(0, 2).join(" | ") || "none"})`);
+await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

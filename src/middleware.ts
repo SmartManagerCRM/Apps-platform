@@ -10,12 +10,8 @@ export function middleware(req: NextRequest) {
   if (locales.includes(first)) {
     const h = new Headers(req.headers);
     h.set("x-pathname", pathname);
-    const res = NextResponse.next({ request: { headers: h } });
-    // Persist language across navigation (essential, first-party cookie)
-    if (req.cookies.get(COOKIE)?.value !== first) {
-      res.cookies.set(COOKIE, first, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
-    }
-    return res;
+    // No Set-Cookie here: a response that sets cookies can never be cached. The language is remembered client-side (<LangMemory />).
+    return NextResponse.next({ request: { headers: h } });
   }
 
   const saved = req.cookies.get(COOKIE)?.value;

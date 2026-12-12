@@ -5,7 +5,11 @@ import { requireStaff, STAFF_ROLES } from "@/lib/session";
 import { audit } from "@/lib/audit";
 import { resources, decodeT, type Field } from "@/lib/admin/resources";
 import { locales, isLocale } from "@/lib/i18n/config";
+import { revalidatePath } from "next/cache";
 import { baseDicts, flatten, clearOverridesCache } from "@/lib/i18n";
+
+/** Public pages are cached (ISR); purge them as soon as an admin changes content so edits show up immediately. */
+const purge = () => revalidatePath("/", "layout");
 import { hashPassword, randomToken } from "@/lib/crypto";
 import { sendReset } from "@/lib/auth";
 import { adapterKeys } from "@/lib/payments/registry";
@@ -29,6 +33,7 @@ async function optionValues(f: Field): Promise<string[] | null> {
 
 // ------------------------------------------------------------------ generic CRUD
 export async function saveResource(key: string, id: string, fd: FormData) {
+  try {
   const r = resources[key];
   if (!r) throw new Error("unknown resource");
   const user = await requireStaff(r.module);
@@ -94,9 +99,11 @@ export async function saveResource(key: string, id: string, fd: FormData) {
   } catch (e) { return back(here, `error=${encodeURIComponent(msg(e))}`); }
   await audit(user.id, isNew ? `${key}.create` : `${key}.update`, r.table, savedId);
   return back(`/admin/r/${key}/${savedId}`, "saved=1");
+  } finally { purge(); }
 }
 
 export async function deleteResource(key: string, id: string) {
+  try {
   const r = resources[key];
   if (!r?.canDelete || !UUID.test(id)) return;
   const user = await requireStaff(r.module);
@@ -107,10 +114,12 @@ export async function deleteResource(key: string, id: string) {
   try { await sql`DELETE FROM ${sql(r.table)} WHERE id = ${id}`; } catch (e) { return back(`/admin/r/${key}`, `error=${encodeURIComponent(msg(e))}`); }
   await audit(user.id, `${key}.delete`, r.table, id);
   return back(`/admin/r/${key}`, "deleted=1");
+  } finally { purge(); }
 }
 
 // ------------------------------------------------------------------ download versions
 export async function saveVersion(downloadId: string, versionId: string, fd: FormData) {
+  try {
   const user = await requireStaff("downloads");
   const here = `/admin/r/downloads/${downloadId}`;
   if (!UUID.test(downloadId)) return;
@@ -135,13 +144,16 @@ export async function saveVersion(downloadId: string, versionId: string, fd: For
     await audit(user.id, "download_version.update", "download_versions", versionId, { published });
   } catch (e) { return back(here, `error=${encodeURIComponent(msg(e).includes("rule") ? "Cannot publish without an uploaded file or an external store URL." : msg(e))}`); }
   return back(here, "saved=1");
+  } finally { purge(); }
 }
 export async function deleteVersion(downloadId: string, versionId: string) {
+  try {
   const user = await requireStaff("downloads");
   const [v] = await sql`DELETE FROM download_versions WHERE id = ${versionId} AND download_id = ${downloadId} RETURNING file_key`;
   if (v?.file_key) removeFile(v.file_key);
   await audit(user.id, "download_version.delete", "download_versions", versionId);
   return back(`/admin/r/downloads/${downloadId}`, "saved=1");
+  } finally { purge(); }
 }
 
 // ------------------------------------------------------------------ customers / messages
@@ -190,6 +202,7 @@ export async function revokeLicense(id: string) {
 
 // ------------------------------------------------------------------ settings / translations
 export async function saveContactSettings(fd: FormData) {
+  try {
   const user = await requireStaff("settings");
   const g = (k: string) => String(fd.get(k) ?? "").trim();
   const v = { supportEmail: g("supportEmail"), businessEmail: g("businessEmail"), phone: g("phone"), location: g("location") };
@@ -197,9 +210,11 @@ export async function saveContactSettings(fd: FormData) {
   await sql`INSERT INTO settings (key, value) VALUES ('contact', ${sql.json(v)}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
   await audit(user.id, "settings.contact", "settings", "contact");
   return back("/admin/settings", "saved=1");
+  } finally { purge(); }
 }
 
 export async function saveUiStrings(locale: string, section: string, fd: FormData) {
+  try {
   const user = await requireStaff("languages");
   if (!isLocale(locale)) return;
   const base = flatten(baseDicts[locale]);
@@ -216,6 +231,7 @@ export async function saveUiStrings(locale: string, section: string, fd: FormDat
   await audit(user.id, "ui_strings.save", "ui_overrides", locale, { section });
   void n;
   return back(`/admin/translations?locale=${locale}&section=${encodeURIComponent(section)}`, "saved=1");
+  } finally { purge(); }
 }
 
 // ------------------------------------------------------------------ payment providers

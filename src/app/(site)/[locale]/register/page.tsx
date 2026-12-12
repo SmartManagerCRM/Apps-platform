@@ -13,6 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { ...buildMetadata({ locale, path: "/register", title: `${t.auth.registerTitle} | SmartManager`, description: t.auth.registerText, noindex: true }), referrer: "no-referrer" };
 }
 
+export const dynamic = "force-dynamic"; // per-user page: never cached or shared
 export default async function Register({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

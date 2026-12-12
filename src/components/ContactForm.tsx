@@ -12,7 +12,12 @@ export default function ContactForm({ t, locale }: { t: T; locale: string }) {
     setV({ name: String(fd.get("name") ?? ""), email: String(fd.get("email") ?? ""), subject: String(fd.get("subject") ?? ""), message: String(fd.get("message") ?? "") });
     action(fd);
   };
-  useEffect(() => setTs(String(Date.now())), []);
+  useEffect(() => {
+    setTs(String(Date.now()));
+    // Prefill the subject from ?subject= (used by the "Notify me" buttons on coming-soon products).
+    const pre = new URLSearchParams(window.location.search).get("subject")?.slice(0, 200);
+    if (pre) setV((x) => (x.subject ? x : { ...x, subject: pre }));
+  }, []);
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
   if (state.ok) return <div role="status" className="card border-emerald-200 bg-emerald-50 p-6 text-emerald-800">{t.success}</div>;

@@ -23,7 +23,7 @@ const ar: Dict = {
   common: {
     learnMore: "اعرف المزيد", viewDetails: "عرض التفاصيل", exploreProducts: "استكشف منتجاتنا", discoverAI: "اكتشف حلول الذكاء الاصطناعي",
     exploreProduct: "استكشف المنتج", visitProduct: "زيارة المنتج", subscribe: "اشترك", buy: "شراء ترخيص", download: "تنزيل",
-    contactSales: "تواصل معنا", comingSoon: "قريباً", send: "إرسال الرسالة", save: "حفظ", cancel: "إلغاء", back: "رجوع",
+    contactSales: "تواصل معنا", comingSoon: "قريباً", notifyMe: "أبلغني", send: "إرسال الرسالة", save: "حفظ", cancel: "إلغاء", back: "رجوع",
     search: "بحث", all: "الكل", none: "لا شيء", yes: "نعم", no: "لا", loading: "جارٍ التحميل…", or: "أو", home: "الرئيسية",
     notFoundTitle: "الصفحة غير موجودة", notFoundText: "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.", backHome: "العودة إلى الرئيسية",
     errorTitle: "حدث خطأ ما", errorText: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.", retry: "إعادة المحاولة",
@@ -63,6 +63,10 @@ const ar: Dict = {
     overview: "نظرة عامة على الأعمال", revenue: "الإيرادات", assistant: "المساعد الذكي", hello: "مرحباً! كيف يمكنني مساعدتك اليوم؟",
     orderNow: "اطلب الآن", bookService: "احجز خدمة", getInfo: "احصل على معلومات", typeMessage: "اكتب رسالة…",
     sample: "معاينة توضيحية للواجهة",
+    send: "إرسال", mic: "إدخال صوتي", listening: "جارٍ الاستماع…", closeAssistant: "إغلاق المساعد", openAssistant: "افتح المساعد الذكي",
+    typing: "يكتب…", assistantNote: "الإجابات مستمدة من المعلومات التي ينشرها SmartManager.", assistantError: "عذراً، حدث خطأ. حاول مرة أخرى أو راسل support@smartmanager.me.",
+    paid: "مدفوع", preparing: "قيد التحضير", fresh: "جديد", visits: "زيارات", notifications: "إشعارات الطلبات", autoReply: "الردود التلقائية الذكية", voiceOrdering: "الطلب الصوتي",
+    weekly: "آخر 8 أسابيع",
   },
   catalog: {
     title: "استكشف مجموعة منتجات SmartManager",

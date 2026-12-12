@@ -9,8 +9,9 @@ export type Cta = { label: string; href: string; external?: boolean; disabled?: 
 /** Single source of truth for the primary action of a product. */
 export function primaryCta(p: ProductView, t: Dict, locale: Locale, hasCheckout: boolean): Cta {
   const L = (s: string) => `/${locale}${s}`;
-  if (p.status === "coming_soon") return { label: t.common.comingSoon, href: L(`/products/${p.slug}`), disabled: true };
-  if (p.status === "unavailable") return { label: t.catalog.availability.unavailable, href: L(`/products/${p.slug}`), disabled: true };
+  // Not-yet-available products get a WORKING action (never a dead, greyed-out button): the contact form opens with the subject prefilled.
+  if (p.status === "coming_soon") return { label: t.common.notifyMe, href: L(`/contact?subject=${encodeURIComponent(`${t.common.notifyMe}: ${p.name}`)}`) };
+  if (p.status === "unavailable") return { label: t.common.contactSales, href: L(`/contact?subject=${encodeURIComponent(p.name)}`) };
   switch (p.ctaMode) {
     case "visit": return p.externalUrl ? { label: t.common.visitProduct, href: p.externalUrl, external: true } : { label: t.common.learnMore, href: L(`/products/${p.slug}`) };
     case "checkout": return hasCheckout

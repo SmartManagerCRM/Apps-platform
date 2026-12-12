@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { ...buildMetadata({ locale, path: "/verify-email", title: `${t.auth.verifyTitle} | SmartManager`, description: t.auth.verifyTitle, noindex: true }), referrer: "no-referrer" };
 }
 
+export const dynamic = "force-dynamic"; // per-user page: never cached or shared
 export default async function Verify({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ token?: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

@@ -19,6 +19,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 }
 
 /** Serves legal pages (/terms, /privacy, /refund-policy, …) and custom pages managed in the admin dashboard. */
+export async function generateStaticParams() { return []; }
+
 export default async function PageBySlug({ params }: P) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();

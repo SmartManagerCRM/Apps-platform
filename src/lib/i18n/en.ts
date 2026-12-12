@@ -22,7 +22,7 @@ const en = {
   common: {
     learnMore: "Learn More", viewDetails: "View Details", exploreProducts: "Explore Our Products", discoverAI: "Discover AI Solutions",
     exploreProduct: "Explore Product", visitProduct: "Visit product", subscribe: "Subscribe", buy: "Buy license", download: "Download",
-    contactSales: "Contact us", comingSoon: "Coming soon", send: "Send message", save: "Save", cancel: "Cancel", back: "Back",
+    contactSales: "Contact us", comingSoon: "Coming soon", notifyMe: "Notify me", send: "Send message", save: "Save", cancel: "Cancel", back: "Back",
     search: "Search", all: "All", none: "None", yes: "Yes", no: "No", loading: "Loading…", or: "or", home: "Home",
     notFoundTitle: "Page not found", notFoundText: "The page you are looking for does not exist or has moved.", backHome: "Back to home",
     errorTitle: "Something went wrong", errorText: "An unexpected error occurred. Please try again.", retry: "Try again",
@@ -62,6 +62,10 @@ const en = {
     overview: "Business Overview", revenue: "Revenue", assistant: "AI Assistant", hello: "Hello! How can I help you today?",
     orderNow: "Order Now", bookService: "Book a Service", getInfo: "Get Information", typeMessage: "Type a message…",
     sample: "Illustrative interface preview",
+    send: "Send", mic: "Voice input", listening: "Listening…", closeAssistant: "Close assistant", openAssistant: "Open the AI assistant",
+    typing: "Typing…", assistantNote: "Answers come from SmartManager’s published information.", assistantError: "Sorry, something went wrong. Please try again or contact support@smartmanager.me.",
+    paid: "Paid", preparing: "Preparing", fresh: "New", visits: "visits", notifications: "Order notifications", autoReply: "AI auto-replies", voiceOrdering: "Voice ordering",
+    weekly: "Last 8 weeks",
   },
   catalog: {
     title: "Explore the SmartManager Product Suite",
