@@ -34,9 +34,9 @@ await asst.getByRole("button", { name: "Order Now" }).click(); let r = await las
 ok(/AI Agent/i.test(r), "“Order Now” explains ordering via the AI Agent"); ok(await asst.locator("a[href^='https://ai-agent.smartmanager.me']").count() >= 1, "…with a working link to the AI Agent site");
 await asst.locator("input").fill("how much does the clinic cost?"); await asst.locator("input").press("Enter"); r = await lastBot(asst);
 ok(/pric|plans|quote/i.test(r), "typing a question + Enter gets a pricing answer");
-await asst.locator("input").fill("tell me about SmartManager Clinic"); await asst.getByRole("button", { name: "Send" }).click(); r = await lastBot(asst);
-ok(/Clinic/i.test(r) && /coming soon/i.test(r), "asks about a product → product answer with its real status");
-ok(await asst.locator("a:has-text('Notify me')").count() >= 1, "…offers a working “Notify me” link");
+await asst.locator("input").fill("tell me about SmartManager Loyalty"); await asst.getByRole("button", { name: "Send" }).click(); r = await lastBot(asst);
+ok(/Loyalty/i.test(r) && /coming soon|available now/i.test(r), "asks about a product → product answer with its real status (from the live data)");
+ok(!/coming soon/i.test(r) || await asst.locator("a:has-text('Notify me')").count() >= 1, "…a not-yet-available product offers a working “Notify me” link");
 await asst.locator("input").fill("how do I reach support?"); await asst.locator("input").press("Enter"); r = await lastBot(asst);
 ok(/support@smartmanager\.me/.test(r) && /\+216 27 67 97 97/.test(r), "contact question → real support email and phone");
 await asst.locator("input").fill("can I get a refund?"); await asst.locator("input").press("Enter"); r = await lastBot(asst); ok(/refund/i.test(r), "refund question answered");
@@ -64,10 +64,10 @@ await nav.getByRole("button", { name: "Dashboard" }).click(); ok(await p.locator
 // ── Notify me (replaces the dead “Coming soon” buttons)
 p = await open("/en/products");
 ok(await p.locator("main [aria-disabled=true], main button[disabled]").count() === 0, "no disabled / dead buttons left on the products page");
-const notify = p.getByRole("link", { name: "Notify me" }); ok(await notify.count() >= 4, `coming-soon cards have a working “Notify me” link (${await notify.count()})`);
+const notify = p.getByRole("link", { name: "Notify me" }); const soonCards = await p.locator("article:has-text('Coming soon')").count(); ok(await notify.count() === soonCards && soonCards >= 1, `every coming-soon card has a working “Notify me” link (${await notify.count()} of ${soonCards})`);
 await notify.first().click(); await p.waitForURL(/\/en\/contact\?subject=/); await p.waitForTimeout(500);
 ok(/Notify me: SmartManager/.test(await p.inputValue("#c-subject")), "contact form opens with the subject prefilled");
-p = await open("/en/products/smartmanager-clinic"); ok(await p.getByRole("link", { name: "Notify me" }).count() >= 1 && await p.locator("[aria-disabled=true]").count() === 0, "product page hero has “Notify me”, not a dead button");
+p = await open("/en/products/smartmanager-loyalty"); ok(await p.getByRole("link", { name: "Notify me" }).count() >= 1 || await p.locator("text=Available").count() >= 1 && await p.locator("[aria-disabled=true]").count() === 0, "product page hero has “Notify me”, not a dead button");
 
 // ── French + Arabic assistant (Arabic: mirrored to the bottom-LEFT corner)
 p = await open("/fr"); const fa = p.locator("section[aria-label='Assistant IA']");

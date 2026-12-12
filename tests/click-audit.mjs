@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const BASE = process.env.BASE ?? "http://localhost:3100";
 const LOCALES = (process.env.LOCALES ?? "en").split(",");
-const PATHS = ["", "/products", "/products/smartmanager-ai-agent", "/products/smartmanager-clinic", "/ai-solutions", "/saas-solutions", "/about", "/contact", "/faq", "/terms", "/privacy", "/login", "/register", "/forgot-password"];
+const PATHS = process.env.PATHS !== undefined ? process.env.PATHS.split(",").map((x) => x.trim()) : ["", "/products", "/products/smartmanager-ai-agent", "/products/smartmanager-clinic", "/ai-solutions", "/saas-solutions", "/about", "/contact", "/faq", "/terms", "/privacy", "/login", "/register", "/forgot-password"];
 const problems = []; let checked = 0;
 const flag = (where, what, why) => problems.push({ where, what: what.replace(/\s+/g, " ").slice(0, 70), why });
 
