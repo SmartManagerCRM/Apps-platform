@@ -10,6 +10,7 @@ export type TField = { key: string; label: string; kind: "text" | "textarea" | "
 export type Resource = {
   key: string; table: string; module: Module; title: string; singular: string;
   columns: { key: string; label: string }[]; select: string; orderBy: string; where?: string;
+  /** product form shows the price fields (written into the standard pricing plans) */ pricing?: boolean;
   fields: Field[]; translated?: TField[]; translatedColumn?: string; canDelete?: boolean; touch?: boolean; extra?: "downloadVersions";
   description?: string;
 };
@@ -27,10 +28,10 @@ export const resources: Record<string, Resource> = {
     translated: [{ key: "name", label: "Name", kind: "text" }, { key: "description", label: "Description", kind: "text" }],
   },
   products: {
-    key: "products", table: "products", module: "products", title: "Products", singular: "product", touch: true, canDelete: true,
-    select: "p.id, p.slug, p.status, p.published, p.pricing_model, p.sort, p.translations->'en'->>'name' AS name, c.slug AS category",
+    key: "products", table: "products", module: "products", title: "Products", singular: "product", touch: true, canDelete: true, pricing: true,
+    select: "p.id, p.slug, p.status, p.published, p.pricing_model, p.sort, p.translations->'en'->>'name' AS name, c.slug AS category, (SELECT string_agg(trim(trailing '.' from trim(trailing '0' from pl.price_amount::text)) || ' ' || pl.currency || CASE pl.billing_interval WHEN 'month' THEN '/mo' WHEN 'year' THEN '/yr' WHEN 'one_time' THEN ' once' ELSE ' lifetime' END, ' · ' ORDER BY pl.sort) FROM pricing_plans pl WHERE pl.product_id = p.id AND pl.published AND pl.price_amount IS NOT NULL) AS prices",
     orderBy: "p.sort, p.created_at", where: "", description: "Catalog entries. Status controls availability; nothing is assumed to be for sale until you configure plans and a checkout.",
-    columns: [{ key: "name", label: "Name (EN)" }, { key: "category", label: "Category" }, { key: "status", label: "Status" }, { key: "pricing_model", label: "Pricing model" }, { key: "published", label: "Published" }],
+    columns: [{ key: "name", label: "Name (EN)" }, { key: "category", label: "Category" }, { key: "status", label: "Status" }, { key: "pricing_model", label: "Pricing model" }, { key: "prices", label: "Prices" }, { key: "published", label: "Published" }],
     fields: [
       { name: "slug", label: "Slug", type: "text", required: true, help: "URL: /products/<slug>" },
       { name: "category_id", label: "Category", type: "select", options: "categories", nullable: true },

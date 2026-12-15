@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
 import { primaryCta, CtaLink, ProductIcon, StatusChip } from "@/components/ProductCard";
 import { PageHero } from "@/components/Section";
+import { labelsFromDict, priceSummary } from "@/lib/pricing";
 import { getDict } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/config";
 import { getMedia, getPlans, listProducts } from "@/lib/content";
@@ -34,6 +35,7 @@ export default async function Saas({ params }: { params: Promise<{ locale: strin
               <div>
                 <div className="flex items-center gap-4"><ProductIcon p={p} /><div><h2 className="text-2xl font-bold">{p.name}</h2><div className="mt-1.5"><StatusChip status={p.status} t={t} /></div></div></div>
                 <p className="mt-4 text-ink-muted">{p.short}</p>
+                {(() => { const sum = priceSummary(p.pricingModel, p.prices, locale, labelsFromDict(t as any)); return sum ? <p className="mt-3 text-lg font-bold text-navy">{sum}</p> : null; })()}
                 <ul className="mt-4 grid gap-2 sm:grid-cols-2">{p.features.map((f) => <li key={f} className="flex items-center gap-2 text-sm"><Icon name="check" className="h-4 w-4 text-cyan-600" />{f}</li>)}</ul>
                 {p.targets.length > 0 && <p className="mt-4 text-sm"><span className="font-semibold">{t.saas.targetFor}:</span> {p.targets.join(" · ")}</p>}
                 <div className="mt-6 flex flex-wrap gap-3">

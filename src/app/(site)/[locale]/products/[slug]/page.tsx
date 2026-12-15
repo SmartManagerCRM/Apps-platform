@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
 import { pageCta, CtaLink, ProductIcon, StatusChip } from "@/components/ProductCard";
+import { labelsFromDict, priceSummary } from "@/lib/pricing";
 import ProductCard from "@/components/ProductCard";
 import { SectionHead } from "@/components/Section";
 import { AgentMock } from "@/components/Mockups";
@@ -37,6 +38,7 @@ export default async function ProductPage({ params }: P) {
   const L = (s: string) => `/${locale}${s}`;
   const canCheckout = (pl: PlanView) => !!pl.checkoutUrl && pl.providerEnabled;
   const cta = pageCta(p, t, locale, plans.some(canCheckout));
+  const summary = priceSummary(p.pricingModel, p.prices, locale, labelsFromDict(t as any));
   // For download products the external URL is the FILE, not a website: it must not also show as a "live product" / "own platform" link.
   const siteUrl = p.ctaMode === "download" || !p.externalUrl || !/^https:\/\//i.test(p.externalUrl) ? null : p.externalUrl;
   const shots = media.filter((m) => m.kind === "screenshot");
@@ -46,7 +48,7 @@ export default async function ProductPage({ params }: P) {
   const jsonLd = {
     "@context": "https://schema.org", "@type": "SoftwareApplication", name: p.name, description: p.short, url: `${env.siteUrl}/${locale}/products/${p.slug}`,
     applicationCategory: "BusinessApplication", operatingSystem: "Web", inLanguage: locale,
-    ...(plans.some((x) => x.price != null) ? { offers: plans.filter((x) => x.price != null).map((x) => ({ "@type": "Offer", price: x.price, priceCurrency: x.currency, name: x.name })) } : {}),
+    ...(p.pricingModel === "free" ? { offers: { "@type": "Offer", price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock" } } : plans.some((x) => x.price != null) ? { offers: plans.filter((x) => x.price != null).map((x) => ({ "@type": "Offer", price: x.price, priceCurrency: x.currency, name: x.name })) } : {}),
   };
   const breadcrumb = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: t.nav.products, item: `${env.siteUrl}/${locale}/products` },
@@ -74,6 +76,7 @@ export default async function ProductPage({ params }: P) {
               <div className="mt-4 flex items-center gap-4"><ProductIcon p={p} /><h1 className="text-3xl font-extrabold !text-white sm:text-5xl">{p.name}</h1></div>
               <p className="mt-5 text-xl font-semibold text-cyan">{p.tagline}</p>
               <p className="mt-3 max-w-xl text-slate-300">{p.short}</p>
+              {summary && <p className="mt-4 text-xl font-bold text-white">{summary}</p>}
               <div className="mt-7 flex flex-wrap gap-3">
                 <CtaLink cta={cta} className="btn-primary" />
                 <a href="#pricing" className="btn-ghost-dark">{t.product.pricing}</a>
@@ -141,9 +144,19 @@ export default async function ProductPage({ params }: P) {
                     {canCheckout(pl) ? (
                       <form method="post" action={`/api/checkout/${pl.id}`} className="mt-5"><input type="hidden" name="locale" value={locale} />
                         <button className="btn-primary w-full">{p.pricingModel === "subscription" || pl.interval === "month" || pl.interval === "year" ? t.common.subscribe : t.common.buy}</button></form>
-                    ) : <p className="mt-5 text-sm text-ink-muted">{t.product.planUnavailable} <Link href={L("/contact")} className="font-semibold text-brand">{t.common.contactSales}</Link></p>}
+                    ) : <div className="mt-5"><CtaLink cta={cta} className="btn-primary w-full" /></div>}
                   </div>
                 ))}
+              </div>
+            ) : p.pricingModel === "free" ? (
+              <div className="card flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-3xl font-extrabold text-navy">{t.catalog.models.free}</p>
+                <CtaLink cta={cta} className="btn-primary shrink-0" />
+              </div>
+            ) : p.pricingModel === "contact" ? (
+              <div className="card flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-lg font-semibold text-navy">{t.catalog.models.contact}</p>
+                <Link href={L("/contact")} className="btn-primary shrink-0">{t.product.priceTbdCta}</Link>
               </div>
             ) : (
               <div className="card flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
@@ -167,7 +180,7 @@ export default async function ProductPage({ params }: P) {
             <div><p className="text-xs font-semibold uppercase text-ink-muted">{t.product.statusLabel}</p><div className="mt-1"><StatusChip status={p.status} t={t} /></div></div>
             {p.category && <div><p className="text-xs font-semibold uppercase text-ink-muted">{t.product.categoryLabel}</p><p className="mt-1 font-medium">{p.category.name}</p></div>}
             <div><p className="text-xs font-semibold uppercase text-ink-muted">{t.catalog.type}</p><p className="mt-1 font-medium">{(t.catalog.types as Record<string, string>)[p.type]}</p></div>
-            <div><p className="text-xs font-semibold uppercase text-ink-muted">{t.product.pricingModel}</p><p className="mt-1 font-medium">{(t.catalog.models as Record<string, string>)[p.pricingModel]}</p></div>
+            <div><p className="text-xs font-semibold uppercase text-ink-muted">{t.product.pricingModel}</p><p className="mt-1 font-medium">{(t.catalog.models as Record<string, string>)[p.pricingModel]}</p>{summary && summary !== (t.catalog.models as Record<string, string>)[p.pricingModel] && <p className="mt-1 text-sm font-semibold text-navy">{summary}</p>}</div>
             <CtaLink cta={cta} className="btn-primary w-full" />
           </div>
         </aside>

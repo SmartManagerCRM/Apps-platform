@@ -39,3 +39,6 @@ The chat window on the home / AI pages is a working assistant (`/api/assistant`)
 
 ## Tests you can run any time
 `tests/interactions.mjs` (assistant, dashboard preview, Notify me — 30 checks), `tests/click-audit.mjs` (every link and clickable element), `tests/seo-layout.mjs`, `tests/smoke-remote.mjs` — all accept `BASE=https://smartmanager.me`.
+
+## Product prices (Admin → Products)
+The product form has a **Prices** card that follows the *Pricing model*: subscription → monthly and/or annual price; one-time → one price; lifetime → one price; free / contact → no price (the site shows "Free" / "Contact for pricing"). Prices are written into the product's standard plans (`monthly`, `annual`, `one-time`, `lifetime`) in `pricing_plans`, so the same data drives product cards, the product page pricing section, the Applications / SaaS pages, search-engine structured data (Offer) and the assistant. Emptying a price unpublishes that plan (it is not deleted); plans with other codes and every checkout link / provider / feature setting are never touched. Checkout links and provider settings stay in **Admin → Pricing**. Prices are for display; the payment provider charges its own price. Amounts accept up to 2 decimals (`19.99`, `1,299.50`); currency is a 3-letter ISO code.

@@ -1,4 +1,5 @@
 import LicenseTypeSync from "./LicenseTypeSync";
+import PriceFields from "./PriceFields";
 import Link from "next/link";
 import { sql } from "@/lib/db";
 import { locales } from "@/lib/i18n/config";
@@ -52,6 +53,7 @@ export async function ResourceForm({ r, row, action }: { r: Resource; row: Recor
     <form action={action} className="space-y-6">
       {r.key === "licenses" && <LicenseTypeSync />}
       <div className="card grid gap-4 p-5 sm:grid-cols-2">{r.fields.map((f) => <div key={f.name} className={f.type === "textarea" || f.type === "checkbox" ? "sm:col-span-2" : ""}><FieldInput f={f} value={row?.[f.name]} opts={opts} /></div>)}</div>
+      {r.pricing && <PriceFields initial={{ price_monthly: row?.price_monthly, price_annual: row?.price_annual, price_one_time: row?.price_one_time, price_lifetime: row?.price_lifetime, price_currency: row?.price_currency }} />}
       {r.translated && (
         <div className="space-y-3">
           {locales.map((l) => (

@@ -1,5 +1,9 @@
 import type { ProductView, ContactInfo } from "./content";
 import type { Locale } from "./i18n/config";
+import en from "./i18n/en";
+import fr from "./i18n/fr";
+import ar from "./i18n/ar";
+import { labelsFromDict, priceSummary, type PriceLabels } from "./pricing";
 
 /**
  * SmartManager site assistant: answers visitors' questions from the site's own published content
@@ -30,6 +34,9 @@ const has = (q: string, words: string[]) => {
   return words.some((w) => { const whole = w.startsWith("="); const nw = normalize(whole ? w.slice(1) : w); return !whole && (nw.length > 4 || nw.includes(" ")) ? n.includes(nw) : n.includes(" " + nw + " "); });
 };
 
+const LABELS: Record<Locale, PriceLabels> = { en: labelsFromDict(en as any), fr: labelsFromDict(fr as any), ar: labelsFromDict(ar as any) };
+const priceOf = (p: ProductView, l: Locale) => priceSummary(p.pricingModel, p.prices, l, LABELS[l]);
+
 // ───────────────────────── localized copy
 const TXT: Record<Locale, Record<string, string>> = {
   en: {
@@ -45,6 +52,7 @@ const TXT: Record<Locale, Record<string, string>> = {
     refund: "Refund terms are shown on the plan before you pay and are described in our Refund Policy. To request a refund, email {email} with your order reference.",
     subscription: "Subscriptions renew automatically each billing period until you cancel; after cancelling you keep access until the end of the paid period. See the Subscription Policy for details.",
     languages: "The website is available in English, French and Arabic (with full right-to-left support). Use the language selector in the top bar.",
+    pricesIntro: "Published prices:", noPriceProduct: "A price has not been published for {name} yet. Contact us for a quote.", priceWord: "Price",
     products: "Here is what we offer:",
     productAvail: "It is available now.", productSoon: "It is coming soon — availability and pricing will be published when confirmed. You can ask to be notified.",
     features: "Highlights",
@@ -65,6 +73,7 @@ const TXT: Record<Locale, Record<string, string>> = {
     refund: "Les conditions de remboursement sont affichées sur l’offre avant le paiement et décrites dans notre Politique de remboursement. Pour demander un remboursement, écrivez à {email} avec votre référence de commande.",
     subscription: "Les abonnements se renouvellent automatiquement à chaque période jusqu’à résiliation ; après résiliation, vous gardez l’accès jusqu’à la fin de la période payée. Voir la Politique d’abonnement.",
     languages: "Le site est disponible en anglais, français et arabe (avec prise en charge complète de la droite vers la gauche). Utilisez le sélecteur de langue en haut de page.",
+    pricesIntro: "Prix publiés :", noPriceProduct: "Aucun prix n’est encore publié pour {name}. Contactez-nous pour un devis.", priceWord: "Prix",
     products: "Voici notre offre :",
     productAvail: "Il est disponible dès maintenant.", productSoon: "Il sera bientôt disponible — la disponibilité et les prix seront publiés une fois confirmés. Vous pouvez demander à être prévenu.",
     features: "Points clés",
@@ -85,6 +94,7 @@ const TXT: Record<Locale, Record<string, string>> = {
     refund: "تظهر شروط الاسترداد على الخطة قبل الدفع وتُوضَّح في سياسة الاسترداد. ولطلب الاسترداد راسل {email} مع رقم طلبك.",
     subscription: "تتجدد الاشتراكات تلقائياً كل فترة فوترة حتى تلغيها، وبعد الإلغاء تحتفظ بالوصول حتى نهاية الفترة المدفوعة. راجع سياسة الاشتراك.",
     languages: "الموقع متاح بالإنجليزية والفرنسية والعربية (مع دعم كامل للكتابة من اليمين إلى اليسار). استخدم محدد اللغة في الشريط العلوي.",
+    pricesIntro: "الأسعار المنشورة:", noPriceProduct: "لم يُنشر سعر لـ {name} بعد. تواصل معنا للحصول على عرض سعر.", priceWord: "السعر",
     products: "هذه عروضنا:",
     productAvail: "متاح الآن.", productSoon: "سيتوفر قريباً — وستُنشر التوفر والأسعار عند تأكيدها. ويمكنك طلب إبلاغك.",
     features: "أبرز المزايا",
@@ -116,6 +126,7 @@ const interp = (s: string, c: ContactInfo) => s.replace("{email}", c.supportEmai
 function productReply(p: ProductView, tx: Record<string, string>, locale: Locale): Reply {
   const lines = [`**${p.name}** — ${p.tagline}`, p.short];
   if (p.features.length) lines.push(`${tx.features}: ${p.features.slice(0, 4).join(" · ")}.`);
+  const price = priceOf(p, locale); if (price && p.pricingModel !== "contact") lines.push(`${tx.priceWord}: **${price}**`);
   lines.push(p.status === "available" || p.status === "beta" ? tx.productAvail : tx.productSoon);
   const links: Link[] = [{ label: tx.lProduct, href: `/${locale}/products/${p.slug}` }];
   if ((p.status === "available" || p.status === "beta") && p.externalUrl) links.push({ label: tx.lVisit, href: p.externalUrl, external: true });
@@ -150,7 +161,17 @@ export function answer(q: string, locale: Locale, k: Knowledge, intent?: Intent)
   // 3) intents
   if (has(text, KW.thanks)) return { answer: tx.thanks, links: [] };
   if (best && !has(text, KW.pricing) && !has(text, KW.download)) return productReply(best.p, tx, locale);
-  if (has(text, KW.pricing)) return { answer: tx.pricing, links: [productsLink, ...agentLink, contactLink] };
+  if (best && has(text, KW.pricing)) {
+    const price = priceOf(best.p, locale); const own = { label: tx.lProduct, href: L(`/products/${best.p.slug}#pricing`) };
+    return price && best.p.pricingModel !== "contact"
+      ? { answer: `**${best.p.name}** — ${price}`, links: [own, contactLink] }
+      : { answer: tx.noPriceProduct.replace("{name}", best.p.name), links: [contactLink, own] };
+  }
+  if (has(text, KW.pricing)) {
+    const priced = k.products.map((p) => ({ p, s: priceOf(p, locale) })).filter((x) => x.s && x.p.pricingModel !== "contact");
+    const list = priced.length ? `${tx.pricesIntro}\n\n${priced.map((x) => `- **${x.p.name}** — ${x.s}`).join("\n")}\n\n` : "";
+    return { answer: `${list}${tx.pricing}`, links: [productsLink, ...agentLink, contactLink] };
+  }
   if (has(text, KW.refund)) return { answer: interp(tx.refund, k.contact), links: [{ label: tx.lRefund, href: L("/refund-policy") }, contactLink] };
   if (has(text, KW.subscription)) return { answer: tx.subscription, links: [{ label: tx.lSub, href: L("/subscription-policy") }] };
   if (has(text, KW.download)) return { answer: tx.download, links: [productsLink] };

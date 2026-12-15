@@ -3,6 +3,7 @@ import { Icon } from "./Icons";
 import type { ProductView } from "@/lib/content";
 import type { Dict } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
+import { labelsFromDict, priceSummary } from "@/lib/pricing";
 
 export type Cta = { label: string; href: string; external?: boolean; disabled?: boolean; download?: boolean };
 
@@ -77,7 +78,13 @@ export default function ProductCard({ p, t, locale, hasCheckout = false }: { p: 
         </ul>
       )}
       <div className="mt-auto pt-5">
-        <p className="mb-3 text-xs font-medium text-ink-muted">{(t.catalog.models as Record<string, string>)[p.pricingModel]}</p>
+        {(() => {
+          const model = (t.catalog.models as Record<string, string>)[p.pricingModel];
+          const sum = priceSummary(p.pricingModel, p.prices, locale, labelsFromDict(t as any));
+          return sum && sum !== model
+            ? <div className="mb-3"><p className="text-[15px] font-bold text-navy">{sum}</p><p className="text-xs font-medium text-ink-muted">{model}</p></div>
+            : <p className="mb-3 text-xs font-medium text-ink-muted">{model}</p>;
+        })()}
         <div className="flex flex-wrap gap-2">
           <Link href={`/${locale}/products/${p.slug}`} className="btn-outline btn-sm">{t.common.viewDetails}</Link>
           <CtaLink cta={cta} className="btn-primary btn-sm" />

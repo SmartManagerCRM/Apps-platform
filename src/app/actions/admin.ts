@@ -6,10 +6,12 @@ import { audit } from "@/lib/audit";
 import { resources, decodeT, type Field } from "@/lib/admin/resources";
 import { locales, isLocale } from "@/lib/i18n/config";
 import { revalidatePath } from "next/cache";
+import { parseProductPrices, syncProductPrices } from "@/lib/admin/price-sync";
+import { clearKnowledgeCache } from "@/lib/assistant-knowledge";
 import { baseDicts, flatten, clearOverridesCache } from "@/lib/i18n";
 
 /** Public pages are cached (ISR); purge them as soon as an admin changes content so edits show up immediately. */
-const purge = () => revalidatePath("/", "layout");
+const purge = () => { revalidatePath("/", "layout"); clearKnowledgeCache(); };
 import { hashPassword, randomToken } from "@/lib/crypto";
 import { sendReset } from "@/lib/auth";
 import { adapterKeys } from "@/lib/payments/registry";
@@ -69,6 +71,9 @@ export async function saveResource(key: string, id: string, fd: FormData) {
     if (f.name === "currency" && !/^[A-Za-z]{3}$/.test(raw)) return back(here, "error=Currency+must+be+a+3-letter+ISO+code");
   }
   if (values.currency) values.currency = String(values.currency).toUpperCase();
+  // Product prices are validated BEFORE anything is saved, so a bad price never leaves a half-saved product.
+  const prices = key === "products" ? parseProductPrices(fd, String(values.pricing_model)) : null;
+  if (prices?.error) return back(here, `error=${encodeURIComponent(prices.error)}`);
 
   if (r.translated) {
     const col = r.translatedColumn ?? "translations";
@@ -109,6 +114,10 @@ export async function saveResource(key: string, id: string, fd: FormData) {
     if (isNew) [{ id: savedId }] = await sql`INSERT INTO ${sql(r.table)} ${sql(values as any, ...cols)} RETURNING id`;
     else await sql`UPDATE ${sql(r.table)} SET ${sql(values as any, ...cols)} WHERE id = ${id}`;
   } catch (e) { return back(here, `error=${encodeURIComponent(msg(e))}`); }
+  if (prices) {
+    try { await syncProductPrices(savedId, prices); } catch (e) { return back(`/admin/r/${key}/${savedId}`, `error=${encodeURIComponent("Product saved, but its prices could not be saved: " + msg(e))}`); }
+    await audit(user.id, "products.prices", r.table, savedId, { model: values.pricing_model, currency: prices.currency, amounts: prices.amounts });
+  }
   await audit(user.id, isNew ? `${key}.create` : `${key}.update`, r.table, savedId);
   return back(`/admin/r/${key}/${savedId}`, "saved=1");
   } finally { purge(); }

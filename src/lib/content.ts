@@ -1,5 +1,6 @@
 import { sql, Row } from "./db";
 import { pick, type Locale } from "./i18n/config";
+import type { Price } from "./pricing";
 
 export type ProductView = {
   id: string; slug: string; type: string; status: string; pricingModel: string; ctaMode: string;
@@ -10,6 +11,8 @@ export type ProductView = {
   faq: { q: string; a: string }[]; seoTitle?: string; seoDescription?: string;
   /** number of published downloads (Downloads module) that have at least one published version */
   downloadCount: number;
+  /** published plans that have a price, for display (lowest per interval is chosen by the display helpers) */
+  prices: Price[];
 };
 export type PlanView = {
   id: string; code: string; interval: "month" | "year" | "one_time" | "lifetime"; price: number | null; currency: string;
@@ -27,14 +30,15 @@ function toProduct(r: Row, locale: Locale): ProductView {
     name: t.name ?? r.slug, tagline: t.tagline ?? "", short: t.short ?? "", description: t.description ?? "",
     features: arr(t.features), benefits: arr(t.benefits), how: arr(t.how), targets: arr(t.targets), tech: arr(t.tech), faq: arr(t.faq),
     seoTitle: t.seoTitle, seoDescription: t.seoDescription, downloadCount: Number(r.download_count ?? 0),
+    prices: (Array.isArray(r.prices) ? r.prices : []).map((x: any) => ({ interval: x.i, amount: Number(x.a), currency: x.c })),
   };
 }
 
-const productSelect = sql`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr, (SELECT count(*)::int FROM downloads d WHERE d.product_id = p.id AND d.published AND EXISTS (SELECT 1 FROM download_versions v WHERE v.download_id = d.id AND v.published)) AS download_count
+const productSelect = sql`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr, (SELECT count(*)::int FROM downloads d WHERE d.product_id = p.id AND d.published AND EXISTS (SELECT 1 FROM download_versions v WHERE v.download_id = d.id AND v.published)) AS download_count, (SELECT coalesce(json_agg(json_build_object('i', pl.billing_interval, 'a', pl.price_amount, 'c', pl.currency) ORDER BY pl.sort, pl.code), '[]'::json) FROM pricing_plans pl WHERE pl.product_id = p.id AND pl.published AND pl.price_amount IS NOT NULL) AS prices
   FROM products p LEFT JOIN categories c ON c.id = p.category_id`;
 
 export async function listProducts(locale: Locale): Promise<ProductView[]> {
-  const rows = await sql<Row[]>`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr, (SELECT count(*)::int FROM downloads d WHERE d.product_id = p.id AND d.published AND EXISTS (SELECT 1 FROM download_versions v WHERE v.download_id = d.id AND v.published)) AS download_count
+  const rows = await sql<Row[]>`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr, (SELECT count(*)::int FROM downloads d WHERE d.product_id = p.id AND d.published AND EXISTS (SELECT 1 FROM download_versions v WHERE v.download_id = d.id AND v.published)) AS download_count, (SELECT coalesce(json_agg(json_build_object('i', pl.billing_interval, 'a', pl.price_amount, 'c', pl.currency) ORDER BY pl.sort, pl.code), '[]'::json) FROM pricing_plans pl WHERE pl.product_id = p.id AND pl.published AND pl.price_amount IS NOT NULL) AS prices
     FROM products p LEFT JOIN categories c ON c.id = p.category_id
     WHERE p.published ORDER BY p.sort, p.created_at`;
   return rows.map((r) => toProduct(r, locale));
@@ -42,7 +46,7 @@ export async function listProducts(locale: Locale): Promise<ProductView[]> {
 void productSelect;
 
 export async function getProduct(slug: string, locale: Locale): Promise<ProductView | null> {
-  const [r] = await sql<Row[]>`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr, (SELECT count(*)::int FROM downloads d WHERE d.product_id = p.id AND d.published AND EXISTS (SELECT 1 FROM download_versions v WHERE v.download_id = d.id AND v.published)) AS download_count
+  const [r] = await sql<Row[]>`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr, (SELECT count(*)::int FROM downloads d WHERE d.product_id = p.id AND d.published AND EXISTS (SELECT 1 FROM download_versions v WHERE v.download_id = d.id AND v.published)) AS download_count, (SELECT coalesce(json_agg(json_build_object('i', pl.billing_interval, 'a', pl.price_amount, 'c', pl.currency) ORDER BY pl.sort, pl.code), '[]'::json) FROM pricing_plans pl WHERE pl.product_id = p.id AND pl.published AND pl.price_amount IS NOT NULL) AS prices
     FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.slug = ${slug} AND p.published`;
   return r ? toProduct(r, locale) : null;
 }
@@ -55,7 +59,7 @@ export async function listCategories(locale: Locale) {
 export async function getPlans(productId: string, locale: Locale): Promise<PlanView[]> {
   const rows = await sql<Row[]>`SELECT pl.*, pr.enabled AS provider_enabled FROM pricing_plans pl
     LEFT JOIN payment_providers pr ON pr.id = pl.provider_id
-    WHERE pl.product_id = ${productId} AND pl.published ORDER BY pl.sort, pl.created_at`.catch(() => [] as Row[]);
+    WHERE pl.product_id = ${productId} AND pl.published ORDER BY pl.sort, pl.code`.catch((e) => { console.error("[content] getPlans failed", e); return [] as Row[]; });
   return rows.map((r) => {
     const t = pick<any>(r.translations, locale);
     return { id: r.id, code: r.code, interval: r.billing_interval, price: r.price_amount == null ? null : Number(r.price_amount), currency: r.currency,

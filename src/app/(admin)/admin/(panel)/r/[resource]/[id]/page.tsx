@@ -9,6 +9,7 @@ import { deleteResource, deleteVersion, revokeLicense, saveResource, saveVersion
 import { ALLOWED_EXT } from "@/lib/storage";
 import { formatBytes } from "@/lib/downloads";
 import { locales } from "@/lib/i18n/config";
+import { loadProductPrices } from "@/lib/admin/price-sync";
 
 export default async function Edit({ params, searchParams }: { params: Promise<{ resource: string; id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { resource, id } = await params;
@@ -22,6 +23,7 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
     if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
     [row] = await sql<Row[]>`SELECT * FROM ${sql(r.table)} WHERE id = ${id}`;
     if (!row) notFound();
+    if (r.pricing) row = { ...row, ...(await loadProductPrices(id)) };
   }
   const versions = r.extra === "downloadVersions" && row ? await sql<Row[]>`SELECT * FROM download_versions WHERE download_id = ${id} ORDER BY release_date DESC, version DESC` : [];
   const accept = Object.keys(ALLOWED_EXT).join(",");
