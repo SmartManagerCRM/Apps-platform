@@ -92,5 +92,23 @@ ok(mb.x >= 8 && mb.x + mb.width <= 382 && mb.y >= 8, `mobile: window fits the sc
 ok((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "mobile: no horizontal overflow");
 await ms.getByRole("button", { name: "Order Now" }).click(); r = await lastBot(ms); ok(/AI Agent/.test(r), "mobile: assistant works");
 
+// ── Mobile menu: a real full-screen panel directly under the header bar (not squashed behind the page)
+for (const [label, path, vp] of [["phone 390×780", "/en", { width: 390, height: 780 }], ["small phone 360×640", "/en", { width: 360, height: 640 }], ["tablet 768×1024", "/en/products", { width: 768, height: 1024 }], ["Arabic phone", "/ar", { width: 390, height: 780 }]]) {
+  const mp = await open(path, vp); const toggle = mp.locator("header button[aria-controls=mobile-menu]");
+  await toggle.click(); await mp.waitForTimeout(400); const menu = mp.locator("#mobile-menu"); const mb2 = await menu.boundingBox();
+  ok(mb2 && Math.abs(mb2.x) < 1 && Math.abs(mb2.width - vp.width) < 1 && mb2.y >= 60 && mb2.y <= 76 && Math.abs(mb2.y + mb2.height - vp.height) < 2, `${label}: menu fills the screen under the header bar (${Math.round(mb2?.width)}×${Math.round(mb2?.height)} at y=${Math.round(mb2?.y)})`);
+  const probe = await mp.evaluate(({ w, h }) => { const inMenu = (x, y) => !!document.elementFromPoint(x, y)?.closest("#mobile-menu"); const m = document.getElementById("mobile-menu"); const bg = getComputedStyle(m).backgroundColor;
+    return { centre: inMenu(w / 2, h / 2), corner: inMenu(w - 30, h - 40), top: inMenu(w / 2, 90), bg, inBody: m.parentElement === document.body }; }, { w: vp.width, h: vp.height });
+  ok(probe.centre && probe.corner && probe.top && /rgb\(/.test(probe.bg) && probe.inBody, `${label}: opaque panel covers the page and the floating assistant (nothing shows through)`);
+  const items = await menu.locator("nav a").evaluateAll((as) => as.map((a) => { const r = a.getBoundingClientRect(); return { t: a.innerText.trim(), vis: r.width > 0 && r.height > 0 }; }));
+  ok(items.length === 5 && items.every((i) => i.vis), `${label}: all 5 menu links are visible (${items.map((i) => i.t).join(", ")})`);
+  ok(await menu.locator("a[hreflang]").count() === 3 && await menu.getByRole("link", { name: /Sign In|تسجيل الدخول/ }).isVisible(), `${label}: language switch and Sign In are in the menu`);
+  ok(await toggle.isVisible() && (await toggle.getAttribute("aria-expanded")) === "true", `${label}: the toggle stays visible above the panel (now a close button)`);
+  await toggle.click(); await mp.waitForTimeout(300); ok(await mp.locator("#mobile-menu").count() === 0, `${label}: the toggle closes the menu`);
+  await toggle.click(); await mp.waitForTimeout(300); await mp.keyboard.press("Escape"); await mp.waitForTimeout(300); ok(await mp.locator("#mobile-menu").count() === 0, `${label}: Escape closes the menu`);
+  if (label.startsWith("phone")) { await toggle.click(); await mp.waitForTimeout(300); await mp.locator("#mobile-menu nav a", { hasText: "Products" }).click(); await mp.waitForURL(/\/en\/products/); await mp.waitForTimeout(400); ok(await mp.locator("#mobile-menu").count() === 0 && (await mp.evaluate(() => document.body.style.overflow)) !== "hidden", "a menu link navigates, closes the menu and unlocks page scrolling"); }
+}
+{ const dp = await open("/en", { width: 1280, height: 800 }); ok(!(await dp.locator("header button[aria-controls=mobile-menu]").isVisible()) && await dp.locator("#mobile-menu").count() === 0, "desktop: no hamburger and no mobile menu"); }
+
 ok(errs.length === 0, `no page errors (${errs.slice(0, 2).join(" | ") || "none"})`);
 await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Logo } from "./Logo";
 import { Icon } from "./Icons";
 import { locales, localeNames, type Locale } from "@/lib/i18n/config";
@@ -98,8 +99,11 @@ export default function Header({ locale, t }: { locale: Locale; t: HeaderLabels 
         </div>
       </div>
 
-      {open && (
-        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[68px] overflow-y-auto bg-navy px-4 pb-10 pt-4 lg:hidden">
+      {/* Rendered in a portal on <body>: the header has backdrop-filter, which would make it the containing block of any
+          position:fixed child (the menu was sized to the 68px header and the page showed through). z-[45]: above the page and the
+          floating assistant (z-40), below the header bar (z-50) so the close button stays reachable. */}
+      {open && createPortal(
+        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[68px] z-[45] overflow-y-auto overscroll-contain bg-navy px-4 pb-10 pt-4 lg:hidden">
           <nav className="flex flex-col" aria-label="Mobile">
             {[["", t.home], ["/products", t.products], ["/ai-solutions", t.ai], ["/saas-solutions", t.saas], ["/about", t.about]].map(([p, label]) => (
               <Link key={p} href={L(p)} className="border-b border-white/10 py-4 text-base font-medium text-white">{label}</Link>
@@ -114,7 +118,8 @@ export default function Header({ locale, t }: { locale: Locale; t: HeaderLabels 
             <Link href={me ? L("/account") : L("/login")} className="btn-ghost-dark">{me ? t.account : t.signIn}</Link>
             <Link href={L("/products")} className="btn-primary">{t.getStarted}</Link>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );
