@@ -4,7 +4,7 @@ import type { ProductView } from "@/lib/content";
 import type { Dict } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 
-export type Cta = { label: string; href: string; external?: boolean; disabled?: boolean };
+export type Cta = { label: string; href: string; external?: boolean; disabled?: boolean; download?: boolean };
 
 /** Single source of truth for the primary action of a product. */
 export function primaryCta(p: ProductView, t: Dict, locale: Locale, hasCheckout: boolean): Cta {
@@ -17,10 +17,30 @@ export function primaryCta(p: ProductView, t: Dict, locale: Locale, hasCheckout:
     case "checkout": return hasCheckout
       ? { label: p.pricingModel === "subscription" ? t.common.subscribe : t.common.buy, href: L(`/products/${p.slug}#pricing`) }
       : { label: t.common.contactSales, href: L("/contact") };
-    case "download": return { label: t.common.download, href: L(`/products/${p.slug}#downloads`) };
+    case "download": {
+      // 1) a link entered on the product (https only) → direct download   2) files added in Admin → Downloads → the downloads list
+      // 3) nothing to download yet → ask us (never a dead button)
+      if (p.externalUrl && /^https:\/\//i.test(p.externalUrl)) return { label: t.common.download, href: p.externalUrl, download: true };
+      if (p.downloadCount > 0) return { label: t.common.download, href: L(`/products/${p.slug}#downloads`) };
+      return { label: t.common.contactSales, href: L(`/contact?subject=${encodeURIComponent(`${t.common.download}: ${p.name}`)}`) };
+    }
     case "contact": return { label: t.common.contactSales, href: L("/contact") };
     default: return { label: t.common.learnMore, href: L(`/products/${p.slug}`) };
   }
+}
+
+/** On a product's own page a primary action that would just link back to the same page is replaced by "Contact us". */
+export function pageCta(p: ProductView, t: Dict, locale: Locale, hasCheckout: boolean): Cta {
+  const c = primaryCta(p, t, locale, hasCheckout);
+  return c.href === `/${locale}/products/${p.slug}` ? { label: t.common.contactSales, href: `/${locale}/contact?subject=${encodeURIComponent(p.name)}` } : c;
+}
+
+/** One renderer for every primary action: downloads download, external links open safely in a new tab, the rest navigate. */
+export function CtaLink({ cta, className, label }: { cta: Cta; className: string; label?: string }) {
+  const text = label ?? cta.label;
+  if (cta.download) return <a href={cta.href} download rel="noopener noreferrer" className={className}><Icon name="download" className="h-4 w-4" />{text}</a>;
+  if (cta.external) return <a href={cta.href} target="_blank" rel="noopener noreferrer" className={className}>{text}<Icon name="external" className="h-4 w-4" /></a>;
+  return <Link href={cta.href} className={className}>{text}</Link>;
 }
 
 export function StatusChip({ status, t }: { status: string; t: Dict }) {
@@ -60,13 +80,7 @@ export default function ProductCard({ p, t, locale, hasCheckout = false }: { p: 
         <p className="mb-3 text-xs font-medium text-ink-muted">{(t.catalog.models as Record<string, string>)[p.pricingModel]}</p>
         <div className="flex flex-wrap gap-2">
           <Link href={`/${locale}/products/${p.slug}`} className="btn-outline btn-sm">{t.common.viewDetails}</Link>
-          {cta.disabled ? (
-            <span className="btn btn-sm cursor-not-allowed bg-slate-100 text-slate-500" aria-disabled="true">{cta.label}</span>
-          ) : cta.external ? (
-            <a href={cta.href} target="_blank" rel="noopener noreferrer" className="btn-primary btn-sm">{cta.label}<Icon name="external" className="h-3.5 w-3.5" /></a>
-          ) : (
-            <Link href={cta.href} className="btn-primary btn-sm">{cta.label}</Link>
-          )}
+          <CtaLink cta={cta} className="btn-primary btn-sm" />
         </div>
       </div>
     </article>

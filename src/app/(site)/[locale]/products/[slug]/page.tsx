@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
-import { primaryCta, ProductIcon, StatusChip } from "@/components/ProductCard";
+import { pageCta, CtaLink, ProductIcon, StatusChip } from "@/components/ProductCard";
 import ProductCard from "@/components/ProductCard";
 import { SectionHead } from "@/components/Section";
 import { AgentMock } from "@/components/Mockups";
@@ -36,7 +36,9 @@ export default async function ProductPage({ params }: P) {
   const [t, plans, media, downloads, all] = await Promise.all([getDict(locale), getPlans(p.id, locale), getMedia(p.id, locale), listProductDownloads(p.id, locale), listProducts(locale)]);
   const L = (s: string) => `/${locale}${s}`;
   const canCheckout = (pl: PlanView) => !!pl.checkoutUrl && pl.providerEnabled;
-  const cta = primaryCta(p, t, locale, plans.some(canCheckout));
+  const cta = pageCta(p, t, locale, plans.some(canCheckout));
+  // For download products the external URL is the FILE, not a website: it must not also show as a "live product" / "own platform" link.
+  const siteUrl = p.ctaMode === "download" || !p.externalUrl || !/^https:\/\//i.test(p.externalUrl) ? null : p.externalUrl;
   const shots = media.filter((m) => m.kind === "screenshot");
   const demo = media.find((m) => m.kind === "demo-video");
   const intervalLabel = (pl: PlanView) => ({ month: t.product.perMonth, year: t.product.perYear, one_time: t.product.oneTime, lifetime: t.product.lifetime })[pl.interval];
@@ -73,12 +75,10 @@ export default async function ProductPage({ params }: P) {
               <p className="mt-5 text-xl font-semibold text-cyan">{p.tagline}</p>
               <p className="mt-3 max-w-xl text-slate-300">{p.short}</p>
               <div className="mt-7 flex flex-wrap gap-3">
-                {cta.disabled ? <span className="btn bg-white/10 text-white/70">{cta.label}</span>
-                  : cta.external ? <a href={cta.href} target="_blank" rel="noopener noreferrer" className="btn-primary">{cta.label}<Icon name="external" className="h-4 w-4" /></a>
-                  : <Link href={cta.href} className="btn-primary">{cta.label}</Link>}
+                <CtaLink cta={cta} className="btn-primary" />
                 <a href="#pricing" className="btn-ghost-dark">{t.product.pricing}</a>
               </div>
-              {p.externalUrl && <p className="mt-5 flex max-w-xl items-start gap-2 text-sm text-slate-300"><Icon name="shield" className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />{t.product.independent}</p>}
+              {siteUrl && <p className="mt-5 flex max-w-xl items-start gap-2 text-sm text-slate-300"><Icon name="shield" className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />{t.product.independent}</p>}
             </div>
             <div className="pb-8">{p.type === "ai" || p.type === "saas" ? <AgentMock t={t.mock} /> : null}</div>
           </div>
@@ -98,11 +98,11 @@ export default async function ProductPage({ params }: P) {
             ) : <p className="rounded-2xl bg-surface p-6 text-sm text-ink-muted">{t.product.noScreens}</p>}
           </Block>
 
-          {(demo || p.externalUrl) && (
+          {(demo || siteUrl) && (
             <Block title={t.product.demo}>
               {demo && /\.(mp4|webm)(\?|$)/i.test(demo.url) ? <video src={demo.url} controls preload="none" className="w-full rounded-2xl" /> : null}
               {(demo && !/\.(mp4|webm)(\?|$)/i.test(demo.url)) ? <a href={demo.url} target="_blank" rel="noopener noreferrer" className="btn-outline">{t.product.openDemo}<Icon name="external" className="h-4 w-4" /></a> : null}
-              {!demo && p.externalUrl && p.status !== "coming_soon" && <a href={p.externalUrl} target="_blank" rel="noopener noreferrer" className="btn-outline">{t.product.openDemo}<Icon name="external" className="h-4 w-4" /></a>}
+              {!demo && siteUrl && p.status !== "coming_soon" && <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="btn-outline">{t.product.openDemo}<Icon name="external" className="h-4 w-4" /></a>}
             </Block>
           )}
 
@@ -168,7 +168,7 @@ export default async function ProductPage({ params }: P) {
             {p.category && <div><p className="text-xs font-semibold uppercase text-ink-muted">{t.product.categoryLabel}</p><p className="mt-1 font-medium">{p.category.name}</p></div>}
             <div><p className="text-xs font-semibold uppercase text-ink-muted">{t.catalog.type}</p><p className="mt-1 font-medium">{(t.catalog.types as Record<string, string>)[p.type]}</p></div>
             <div><p className="text-xs font-semibold uppercase text-ink-muted">{t.product.pricingModel}</p><p className="mt-1 font-medium">{(t.catalog.models as Record<string, string>)[p.pricingModel]}</p></div>
-            {!cta.disabled && (cta.external ? <a href={cta.href} target="_blank" rel="noopener noreferrer" className="btn-primary w-full">{cta.label}</a> : <Link href={cta.href} className="btn-primary w-full">{cta.label}</Link>)}
+            <CtaLink cta={cta} className="btn-primary w-full" />
           </div>
         </aside>
       </div>

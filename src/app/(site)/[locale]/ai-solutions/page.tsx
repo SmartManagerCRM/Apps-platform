@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
 import { AgentMock } from "@/components/Mockups";
-import ProductCard, { primaryCta, ProductIcon } from "@/components/ProductCard";
+import ProductCard, { primaryCta, CtaLink, ProductIcon } from "@/components/ProductCard";
 import { PageHero, SectionHead } from "@/components/Section";
 import { getDict } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/config";
@@ -38,7 +38,7 @@ export default async function AiSolutions({ params }: { params: Promise<{ locale
             <ul className="mt-5 grid gap-2 sm:grid-cols-2">{featured.features.map((f) => <li key={f} className="flex items-center gap-2 text-sm"><Icon name="check" className="h-4 w-4 text-cyan-600" />{f}</li>)}</ul>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href={`/${locale}/products/${featured.slug}`} className="btn-primary">{t.home.featuredCta}</Link>
-              {cta && !cta.disabled && cta.external && <a href={cta.href} target="_blank" rel="noopener noreferrer" className="btn-outline">{cta.label}<Icon name="external" className="h-4 w-4" /></a>}
+              {cta && !cta.disabled && (cta.external || cta.download) && <CtaLink cta={cta} className="btn-outline" />}
             </div>
           </div>
           <div className="pb-8"><AgentMock t={t.mock} /></div>

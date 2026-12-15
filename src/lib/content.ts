@@ -8,6 +8,8 @@ export type ProductView = {
   name: string; tagline: string; short: string; description: string;
   features: string[]; benefits: string[]; how: { title: string; text: string }[]; targets: string[]; tech: string[];
   faq: { q: string; a: string }[]; seoTitle?: string; seoDescription?: string;
+  /** number of published downloads (Downloads module) that have at least one published version */
+  downloadCount: number;
 };
 export type PlanView = {
   id: string; code: string; interval: "month" | "year" | "one_time" | "lifetime"; price: number | null; currency: string;
@@ -24,15 +26,15 @@ function toProduct(r: Row, locale: Locale): ProductView {
     category: r.cat_slug ? { slug: r.cat_slug, name: pick<any>(r.cat_tr, locale).name ?? r.cat_slug } : null,
     name: t.name ?? r.slug, tagline: t.tagline ?? "", short: t.short ?? "", description: t.description ?? "",
     features: arr(t.features), benefits: arr(t.benefits), how: arr(t.how), targets: arr(t.targets), tech: arr(t.tech), faq: arr(t.faq),
-    seoTitle: t.seoTitle, seoDescription: t.seoDescription,
+    seoTitle: t.seoTitle, seoDescription: t.seoDescription, downloadCount: Number(r.download_count ?? 0),
   };
 }
 
-const productSelect = sql`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr
+const productSelect = sql`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr, (SELECT count(*)::int FROM downloads d WHERE d.product_id = p.id AND d.published AND EXISTS (SELECT 1 FROM download_versions v WHERE v.download_id = d.id AND v.published)) AS download_count
   FROM products p LEFT JOIN categories c ON c.id = p.category_id`;
 
 export async function listProducts(locale: Locale): Promise<ProductView[]> {
-  const rows = await sql<Row[]>`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr
+  const rows = await sql<Row[]>`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr, (SELECT count(*)::int FROM downloads d WHERE d.product_id = p.id AND d.published AND EXISTS (SELECT 1 FROM download_versions v WHERE v.download_id = d.id AND v.published)) AS download_count
     FROM products p LEFT JOIN categories c ON c.id = p.category_id
     WHERE p.published ORDER BY p.sort, p.created_at`;
   return rows.map((r) => toProduct(r, locale));
@@ -40,7 +42,7 @@ export async function listProducts(locale: Locale): Promise<ProductView[]> {
 void productSelect;
 
 export async function getProduct(slug: string, locale: Locale): Promise<ProductView | null> {
-  const [r] = await sql<Row[]>`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr
+  const [r] = await sql<Row[]>`SELECT p.*, c.slug AS cat_slug, c.translations AS cat_tr, (SELECT count(*)::int FROM downloads d WHERE d.product_id = p.id AND d.published AND EXISTS (SELECT 1 FROM download_versions v WHERE v.download_id = d.id AND v.published)) AS download_count
     FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.slug = ${slug} AND p.published`;
   return r ? toProduct(r, locale) : null;
 }

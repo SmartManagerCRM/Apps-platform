@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
-import { primaryCta, ProductIcon, StatusChip } from "@/components/ProductCard";
+import { primaryCta, CtaLink, ProductIcon, StatusChip } from "@/components/ProductCard";
 import { PageHero } from "@/components/Section";
 import { getDict } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/config";
@@ -39,9 +39,7 @@ export default async function Saas({ params }: { params: Promise<{ locale: strin
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link href={`/${locale}/products/${p.slug}`} className="btn-outline btn-sm">{t.common.viewDetails}</Link>
                   <Link href={`/${locale}/products/${p.slug}#pricing`} className="btn-outline btn-sm">{t.saas.pricingLink}</Link>
-                  {cta.disabled ? <span className="btn btn-sm bg-slate-100 text-slate-500">{cta.label}</span>
-                    : cta.external ? <a href={cta.href} target="_blank" rel="noopener noreferrer" className="btn-primary btn-sm">{cta.label}</a>
-                    : <Link href={cta.href} className="btn-primary btn-sm">{p.pricingModel === "subscription" && p.ctaMode === "checkout" ? t.saas.subscribe : cta.label}</Link>}
+                  <CtaLink cta={cta} className="btn-primary btn-sm" label={p.pricingModel === "subscription" && p.ctaMode === "checkout" ? t.saas.subscribe : undefined} />
                 </div>
               </div>
               <div className="grid content-start gap-3">

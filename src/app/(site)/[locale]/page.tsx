@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
 import { HeroVisual, AgentMock, SampleNote } from "@/components/Mockups";
-import ProductCard, { primaryCta, ProductIcon } from "@/components/ProductCard";
+import ProductCard, { primaryCta, CtaLink, ProductIcon } from "@/components/ProductCard";
 import { ArrowLink, SectionHead } from "@/components/Section";
 import { getDict } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/config";
@@ -85,7 +85,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </ul>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href={L(`/products/${featured.slug}`)} className="btn-primary">{t.home.featuredCta}<Icon name="arrow" className="h-4 w-4 rtl:rotate-180" /></Link>
-                {fcta && !fcta.disabled && fcta.external && <a href={fcta.href} target="_blank" rel="noopener noreferrer" className="btn-ghost-dark">{fcta.label}<Icon name="external" className="h-4 w-4" /></a>}
+                {fcta && !fcta.disabled && (fcta.external || fcta.download) && <CtaLink cta={fcta} className="btn-ghost-dark" />}
               </div>
             </div>
             <div className="pb-8"><AgentMock t={t.mock} /></div>
