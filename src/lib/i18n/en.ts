@@ -101,6 +101,11 @@ const en = {
     ],
     productsTitle: "SmartManager AI products", featured: "Featured AI product", noProducts: "More AI products are on the way.",
   },
+  appsPage: {
+    eyebrow: "Applications", title: "Practical applications for your business",
+    text: "SmartManager business applications designed to solve specific challenges — simple to adopt and focused on getting one job done well.",
+    targetFor: "Built for", pricingLink: "View pricing", noProducts: "More applications are on the way.",
+  },
   saas: {
     eyebrow: "SaaS Solutions", title: "Cloud platforms to run your business",
     text: "Cloud-based SmartManager platforms that help businesses manage operations, customers, services and performance — available from anywhere.",

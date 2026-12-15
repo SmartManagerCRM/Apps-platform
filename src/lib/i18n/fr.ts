@@ -102,6 +102,11 @@ const fr: Dict = {
     ],
     productsTitle: "Les produits d’IA SmartManager", featured: "Produit IA à la une", noProducts: "D’autres produits d’IA arrivent bientôt.",
   },
+  appsPage: {
+    eyebrow: "Applications", title: "Des applications pratiques pour votre activité",
+    text: "Des applications métier SmartManager conçues pour répondre à des besoins précis — simples à adopter et centrées sur une tâche à bien faire.",
+    targetFor: "Conçu pour", pricingLink: "Voir les tarifs", noProducts: "D’autres applications arrivent bientôt.",
+  },
   saas: {
     eyebrow: "Solutions SaaS", title: "Des plateformes cloud pour piloter votre activité",
     text: "Des plateformes cloud SmartManager qui aident les entreprises à gérer leurs opérations, leurs clients, leurs services et leurs performances — accessibles de partout.",

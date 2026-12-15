@@ -41,7 +41,7 @@ export default function Header({ locale, t }: { locale: Locale; t: HeaderLabels 
   const isActive = (p: string) => (p === "" ? path === `/${locale}` : path.startsWith(L(p)));
   const link = (p: string, label: string) => (
     <Link href={L(p)} aria-current={isActive(p) ? "page" : undefined}
-      className={`rounded-lg px-3 py-2 text-[13.5px] font-medium transition hover:text-white ${isActive(p) ? "text-white" : "text-white/80"}`}>{label}</Link>
+      className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-[13.5px] font-medium transition hover:text-white xl:px-3 ${isActive(p) ? "text-white" : "text-white/80"}`}>{label}</Link>
   );
 
   return (
@@ -54,7 +54,7 @@ export default function Header({ locale, t }: { locale: Locale; t: HeaderLabels 
           {link("", t.home)}
           <div className="relative">
             <button type="button" aria-expanded={dd === "products"} aria-haspopup="true" onClick={() => setDd(dd === "products" ? null : "products")}
-              className="flex items-center gap-1 rounded-lg px-3 py-2 text-[13.5px] font-medium text-white/80 transition hover:text-white">
+              className="flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-white/80 transition hover:text-white xl:px-3">
               {t.products}<Icon name="chevron" className="h-3.5 w-3.5" />
             </button>
             {dd === "products" && (
@@ -69,6 +69,7 @@ export default function Header({ locale, t }: { locale: Locale; t: HeaderLabels 
           </div>
           {link("/ai-solutions", t.ai)}
           {link("/saas-solutions", t.saas)}
+          {link("/applications", t.applications)}
           {link("/about", t.about)}
         </nav>
 
@@ -92,7 +93,8 @@ export default function Header({ locale, t }: { locale: Locale; t: HeaderLabels 
           ) : (
             <Link href={L("/login")} className="btn btn-sm hidden border border-white/25 text-white hover:bg-white/10 sm:inline-flex">{t.signIn}</Link>
           )}
-          <Link href={L("/products")} className="btn-primary btn-sm hidden sm:inline-flex">{t.getStarted}</Link>
+          {/* In the bar on tablets and wide desktops; hidden at 1024–1279px where six tabs need the room (still in the mobile menu / page) */}
+          <Link href={L("/products")} className="btn-primary btn-sm hidden whitespace-nowrap sm:inline-flex lg:hidden xl:inline-flex">{t.getStarted}</Link>
           <button type="button" className="grid h-11 w-11 place-items-center rounded-lg text-white lg:hidden" aria-label={open ? t.close : t.menu} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
             <Icon name={open ? "x" : "menu"} className="h-6 w-6" />
           </button>
@@ -105,7 +107,7 @@ export default function Header({ locale, t }: { locale: Locale; t: HeaderLabels 
       {open && createPortal(
         <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[68px] z-[45] overflow-y-auto overscroll-contain bg-navy px-4 pb-10 pt-4 lg:hidden">
           <nav className="flex flex-col" aria-label="Mobile">
-            {[["", t.home], ["/products", t.products], ["/ai-solutions", t.ai], ["/saas-solutions", t.saas], ["/about", t.about]].map(([p, label]) => (
+            {[["", t.home], ["/products", t.products], ["/ai-solutions", t.ai], ["/saas-solutions", t.saas], ["/applications", t.applications], ["/about", t.about]].map(([p, label]) => (
               <Link key={p} href={L(p)} className="border-b border-white/10 py-4 text-base font-medium text-white">{label}</Link>
             ))}
           </nav>

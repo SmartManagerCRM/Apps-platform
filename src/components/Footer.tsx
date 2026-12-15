@@ -42,7 +42,7 @@ export default function Footer({ locale, t, contact }: { locale: Locale; t: Dict
             <ul className="space-y-3">
               <li><Link className={lnk} href={L("/ai-solutions")}>{t.ai}</Link></li>
               <li><Link className={lnk} href={L("/saas-solutions")}>{t.saas}</Link></li>
-              <li><Link className={lnk} href={L("/products?category=applications")}>{t.apps}</Link></li>
+              <li><Link className={lnk} href={L("/applications")}>{t.apps}</Link></li>
             </ul>
           </div>
           <div>

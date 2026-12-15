@@ -5,7 +5,7 @@ import { sql } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const statics = ["", "/products", "/ai-solutions", "/saas-solutions", "/about", "/contact", "/faq"];
+  const statics = ["", "/products", "/ai-solutions", "/saas-solutions", "/applications", "/about", "/contact", "/faq"];
   const [prods, pages] = await Promise.all([
     sql`SELECT slug, updated_at FROM products WHERE published`.catch(() => []),
     sql`SELECT slug, updated_at FROM pages WHERE published AND kind <> 'about'`.catch(() => []),

@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const BASE = process.env.BASE ?? "http://localhost:3100";
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; if (!c) console.log(`FAIL  ${m}`); };
-const paths = ["", "/products", "/products/smartmanager-ai-agent", "/ai-solutions", "/saas-solutions", "/about", "/contact", "/faq", "/terms", "/privacy", "/refund-policy", "/subscription-policy", "/cookie-policy", "/license-agreement", "/login", "/register"];
+const paths = ["", "/products", "/products/smartmanager-ai-agent", "/ai-solutions", "/saas-solutions", "/applications", "/about", "/contact", "/faq", "/terms", "/privacy", "/refund-policy", "/subscription-policy", "/cookie-policy", "/license-agreement", "/login", "/register"];
 const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 360, height: 800 } }); const p = await ctx.newPage();
 const seen = new Set(), bad = [];
 for (const l of ["en", "fr", "ar"]) for (const s of paths) {

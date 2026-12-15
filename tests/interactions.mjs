@@ -101,13 +101,28 @@ for (const [label, path, vp] of [["phone 390×780", "/en", { width: 390, height:
     return { centre: inMenu(w / 2, h / 2), corner: inMenu(w - 30, h - 40), top: inMenu(w / 2, 90), bg, inBody: m.parentElement === document.body }; }, { w: vp.width, h: vp.height });
   ok(probe.centre && probe.corner && probe.top && /rgb\(/.test(probe.bg) && probe.inBody, `${label}: opaque panel covers the page and the floating assistant (nothing shows through)`);
   const items = await menu.locator("nav a").evaluateAll((as) => as.map((a) => { const r = a.getBoundingClientRect(); return { t: a.innerText.trim(), vis: r.width > 0 && r.height > 0 }; }));
-  ok(items.length === 5 && items.every((i) => i.vis), `${label}: all 5 menu links are visible (${items.map((i) => i.t).join(", ")})`);
+  ok(items.length === 6 && items.every((i) => i.vis), `${label}: all 6 menu links are visible (${items.map((i) => i.t).join(", ")})`);
   ok(await menu.locator("a[hreflang]").count() === 3 && await menu.getByRole("link", { name: /Sign In|تسجيل الدخول/ }).isVisible(), `${label}: language switch and Sign In are in the menu`);
   ok(await toggle.isVisible() && (await toggle.getAttribute("aria-expanded")) === "true", `${label}: the toggle stays visible above the panel (now a close button)`);
   await toggle.click(); await mp.waitForTimeout(300); ok(await mp.locator("#mobile-menu").count() === 0, `${label}: the toggle closes the menu`);
   await toggle.click(); await mp.waitForTimeout(300); await mp.keyboard.press("Escape"); await mp.waitForTimeout(300); ok(await mp.locator("#mobile-menu").count() === 0, `${label}: Escape closes the menu`);
   if (label.startsWith("phone")) { await toggle.click(); await mp.waitForTimeout(300); await mp.locator("#mobile-menu nav a", { hasText: "Products" }).click(); await mp.waitForURL(/\/en\/products/); await mp.waitForTimeout(400); ok(await mp.locator("#mobile-menu").count() === 0 && (await mp.evaluate(() => document.body.style.overflow)) !== "hidden", "a menu link navigates, closes the menu and unlocks page scrolling"); }
 }
+// Applications tab: present in desktop + mobile menus, page works, header still fits at narrow desktop widths (EN + AR)
+for (const [label, path, w] of [["EN 1024", "/en", 1024], ["EN 1280", "/en", 1280], ["AR 1024", "/ar", 1024], ["AR 1280", "/ar", 1280]]) {
+  const dp2 = await open(path, { width: w, height: 800 }); const nav = dp2.locator("header nav[aria-label=Main]");
+  const names = await nav.locator("> a, > div > button").allInnerTexts();
+  const boxes = await nav.locator("> a, > div > button").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), right: r.right, left: r.left }; }));
+  const hdr = await dp2.evaluate(() => { const h = document.querySelector("header"); return { sw: h.scrollWidth, cw: h.clientWidth, doc: document.documentElement.scrollWidth - window.innerWidth }; });
+  ok(names.length === 6 && /Applications|التطبيقات/.test(names.join("|")), `${label}: header shows 6 tabs including Applications (${names.map((n) => n.trim()).join(" · ")})`);
+  ok(new Set(boxes.map((b) => b.top)).size === 1 && hdr.sw <= hdr.cw + 1 && hdr.doc <= 1, `${label}: all tabs on one row, header and page do not overflow`);
+}
+{ const ap = await open("/en/applications", { width: 1280, height: 900 }); const cur = await ap.locator("header nav[aria-label=Main] a[aria-current=page]").innerText().catch(() => "");
+  ok(/Applications/.test(cur), "Applications tab is highlighted on its own page");
+  ok(await ap.locator("main h1").count() === 1 && await ap.locator("main article").count() >= 1, "Applications page lists the applications (h1 + product cards)");
+  ok((await ap.locator("main article a.btn-primary, main article a.btn-outline").count()) >= 2, "its product buttons are present");
+  const fr = await open("/fr/applications"); ok(/Applications/.test(await fr.locator("main h1").innerText()) || (await fr.locator("main h1").count()) === 1, "French Applications page renders");
+  const ar2 = await open("/ar/applications"); ok(await ar2.locator("html[dir=rtl]").count() === 1 && /التطبيقات|تطبيقات/.test(await ar2.locator("main h1").innerText()), "Arabic Applications page renders RTL"); }
 { const dp = await open("/en", { width: 1280, height: 800 }); ok(!(await dp.locator("header button[aria-controls=mobile-menu]").isVisible()) && await dp.locator("#mobile-menu").count() === 0, "desktop: no hamburger and no mobile menu"); }
 
 ok(errs.length === 0, `no page errors (${errs.slice(0, 2).join(" | ") || "none"})`);

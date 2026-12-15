@@ -27,7 +27,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const sols = [
     { k: "ai", icon: "bot", href: L("/ai-solutions"), ...t.home.sol.ai },
     { k: "saas", icon: "cloud", href: L("/saas-solutions"), ...t.home.sol.saas },
-    { k: "apps", icon: "layers", href: L("/products?category=applications"), ...t.home.sol.apps },
+    { k: "apps", icon: "layers", href: L("/applications"), ...t.home.sol.apps },
   ];
   const whyIcons = ["bulb", "layers", "rocket", "shield", "refresh"];
 
