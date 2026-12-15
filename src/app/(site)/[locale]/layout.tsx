@@ -14,7 +14,7 @@ import { env } from "@/lib/env";
 // Public pages are cached (ISR): served instantly from the server cache and regenerated in the background every 5 minutes
 // (admin edits also purge the cache immediately). Returning [] means nothing is pre-rendered at build time (no database needed
 // during `next build`); each page is rendered on first request and then cached.
-export const revalidate = 300;
+export const revalidate = 60;
 export async function generateStaticParams() { return []; }
 export const viewport: Viewport = { themeColor: "#101C35", width: "device-width", initialScale: 1 };
 export const metadata: Metadata = { metadataBase: new URL(env.siteUrl), applicationName: "SmartManager" };

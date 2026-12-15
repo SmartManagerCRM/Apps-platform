@@ -42,7 +42,7 @@ try {
     const ans = await (await ctx.request.post(`${BASE}/api/assistant`, { data: { q: `how much does ${NAME} cost?`, locale: "en" } })).json(); ok(/€19\.99 \/ month/.test(ans.answer), "assistant: answers the real price");
     // change to one-time
     await go(p, `/admin/r/products/${pid}`); await p.selectOption("#f-pricing_model", "one_time"); await p.fill("#f-price_one_time", "49"); await save();
-    t = await planCards(); ok(/€49\.00 one-time/.test(t.hero) && !/Annual/.test(t.pricing) && t.cards === 1, "site: switching to one-time updates the page and drops the subscription plans");
+    t = await planCards(); ok(/€49\.00 one-time/.test(t.hero) && !/Annual/.test(t.pricing) && t.cards === 1, `site: switching to one-time updates the page and drops the subscription plans${/€49\.00 one-time/.test(t.hero) && !/Annual/.test(t.pricing) && t.cards === 1 ? "" : ` [saw hero="${t.hero.replace(/\s+/g, " ").slice(0, 160)}" cards=${t.cards} pricing="${t.pricing.replace(/\s+/g, " ").slice(0, 120)}"]`}`);
     // free / contact
     await go(p, `/admin/r/products/${pid}`); await p.selectOption("#f-pricing_model", "free"); await save(); t = await planCards(); ok(/Free/.test(t.pricing) && t.btn >= 1, "site: free model shows “Free” with a button");
     await go(p, `/admin/r/products/${pid}`); await p.selectOption("#f-pricing_model", "contact"); await save(); t = await planCards(); ok(/Contact for pricing/.test(t.pricing), "site: contact model shows “Contact for pricing”");

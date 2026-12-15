@@ -28,7 +28,8 @@
 - Schedule `scripts/backup.sh` equivalent for Neon (use Neon branching/snapshots or scheduled `pg_dump` from a host with port 5432 access).
 
 ## Performance model (since 2026-12-12)
-- Public pages are **ISR-cached** (`s-maxage=300, stale-while-revalidate`): a visitor gets the cached page instantly; the database is only touched when a page is regenerated in the background (this also hides Neon free-tier wake-ups). Measured TTFB on production: ~0.12–0.41 s (before: 0.25–1.2 s, spikes ≈2.5 s).
+- Public pages are **ISR-cached (60 s)** (`s-maxage=60, stale-while-revalidate`): a visitor gets the cached page instantly; the database is only touched when a page is regenerated in the background (this also hides Neon free-tier wake-ups). Measured TTFB on production: ~0.12–0.41 s (before: 0.25–1.2 s, spikes ≈2.5 s).
+- **Admin edits and the cache:** an admin save clears the cache of the server process that handled it. Hostinger appears to run several processes, so other visitors may still see the previous version for up to ~60 seconds (the `revalidate` window) after saving.
 - Cached: home, products, product pages, AI/SaaS pages, About, Contact, FAQ, legal pages. **Never cached** (always `private, no-store`): account area, login/register/reset/verify, admin, all `/api/*`.
 - **Admin edits purge the cache immediately** (products, pages, FAQ, pricing, downloads, contact settings, UI strings); anything changed directly in the database appears within 5 minutes.
 - Two things silently made every page uncacheable and must stay as they are: `not-found.tsx` must remain a *client* component (a server not-found calling `headers()` forces all pages dynamic), and the middleware must not set cookies on public pages (the language is remembered client-side by `LangMemory`).
