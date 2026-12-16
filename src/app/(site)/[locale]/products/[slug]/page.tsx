@@ -91,7 +91,7 @@ export default async function ProductPage({ params }: P) {
             <div className="pb-8">{shots[0] ? (
               <a href={shots[0].url} target="_blank" rel="noopener noreferrer" aria-label={shots[0].alt || p.name}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={shots[0].url} alt={shots[0].alt || p.name} fetchPriority="high" decoding="async" className="w-full rounded-2xl border border-white/10 shadow-card" />
+                <img src={shots[0].url} alt={shots[0].alt || p.name} fetchPriority="high" decoding="async" className="mx-auto max-h-72 w-auto max-w-full rounded-2xl border border-white/10 object-contain shadow-card sm:max-h-80" />
               </a>
             ) : p.type === "ai" || p.type === "saas" ? <AgentMock t={t.mock} /> : null}</div>
           </div>
@@ -104,10 +104,10 @@ export default async function ProductPage({ params }: P) {
 
           <Block id="screenshots" title={t.product.screenshots}>
             {shots.length ? (
-              <div className="grid gap-4 sm:grid-cols-2">{shots.map((s, i) => (
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{shots.map((s, i) => (
                 <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.alt || `${p.name} ${i + 1}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.url} alt={s.alt || `${p.name} — ${i + 1}`} loading="lazy" decoding="async" className="w-full rounded-2xl border border-slate-200 shadow-card" />
+                  <img src={s.url} alt={s.alt || `${p.name} — ${i + 1}`} loading="lazy" decoding="async" className="h-40 w-full rounded-xl border border-slate-200 bg-surface object-contain shadow-card transition hover:shadow-lg sm:h-48" />
                 </a>
               ))}</div>
             ) : <p className="rounded-2xl bg-surface p-6 text-sm text-ink-muted">{t.product.noScreens}</p>}
