@@ -5,6 +5,7 @@ export type Field = {
   name: string; label: string; help?: string; required?: boolean; nullable?: boolean;
   type: "text" | "textarea" | "number" | "select" | "checkbox" | "url" | "color" | "datetime";
   options?: Opt[] | "categories" | "products" | "providers"; defaultValue?: string | number | boolean;
+  min?: number; max?: number; integer?: boolean; // number fields
 };
 export type TField = { key: string; label: string; kind: "text" | "textarea" | "body" | "lines" | "pairs" | "faq"; help?: string };
 export type Resource = {
@@ -40,6 +41,8 @@ export const resources: Record<string, Resource> = {
       { name: "pricing_model", label: "Pricing model", type: "select", options: o("subscription", "one_time", "lifetime", "free", "contact"), required: true },
       { name: "cta_mode", label: "Main button", type: "select", options: o("learn", "visit", "checkout", "download", "contact"), required: true, help: "visit = open the independent product website; checkout = go to pricing plans; download = downloads section." },
       { name: "external_url", label: "Independent product website", type: "url", nullable: true, help: "https only. e.g. https://ai-agent.smartmanager.me/" },
+      { name: "pricing_url", label: "Pricing page on that website", type: "url", nullable: true, help: "https only. The page's Pricing button opens it. Use {lang} for the language (en/fr/ar), e.g. https://ai-agent.smartmanager.me/{lang}/pricing" },
+      { name: "trial_days", label: "Free trial (days)", type: "number", nullable: true, min: 1, max: 365, integer: true, help: "Leave empty for no trial. Shown as “Try it free for N days” on the product page." },
       { name: "icon_key", label: "Icon", type: "select", options: ICONS.map((x) => ({ value: x, label: x })), required: true },
       { name: "accent", label: "Accent colour", type: "color", defaultValue: "#3478F6" },
       { name: "checkout_provider_id", label: "Default payment provider", type: "select", options: "providers", nullable: true },

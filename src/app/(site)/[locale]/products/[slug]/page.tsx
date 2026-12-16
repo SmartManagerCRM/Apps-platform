@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
 import { pageCta, CtaLink, ProductIcon, StatusChip } from "@/components/ProductCard";
-import { labelsFromDict, priceSummary } from "@/lib/pricing";
+import { labelsFromDict, priceSummary, resolvePricingUrl, trialText } from "@/lib/pricing";
 import ProductCard from "@/components/ProductCard";
 import { SectionHead } from "@/components/Section";
 import { AgentMock } from "@/components/Mockups";
@@ -43,7 +43,9 @@ export default async function ProductPage({ params }: P) {
   const siteUrl = p.ctaMode === "download" || !p.externalUrl || !/^https:\/\//i.test(p.externalUrl) ? null : p.externalUrl;
   // A live product the visitor can download right now: say so, show its price and license model, never send them to support.
   const liveDownload = p.ctaMode === "download" && (p.status === "available" || p.status === "beta") && !!cta.download || (p.ctaMode === "download" && (p.status === "available" || p.status === "beta") && p.downloadCount > 0);
-  const trial = liveDownload && p.pricingModel !== "free";
+  const trial = p.trialDays && p.trialDays > 0 && p.pricingModel !== "free" ? trialText(p.trialDays, locale) : null;
+  // The independent product website's own pricing page (e.g. AI Agent, Clinic): the Pricing button goes there.
+  const pricingHref = resolvePricingUrl(p.pricingUrl, locale);
   const modelLabel = (t.catalog.models as Record<string, string>)[p.pricingModel];
   const shots = media.filter((m) => m.kind === "screenshot");
   const demo = media.find((m) => m.kind === "demo-video");
@@ -81,10 +83,12 @@ export default async function ProductPage({ params }: P) {
               <p className="mt-5 text-xl font-semibold text-cyan">{p.tagline}</p>
               <p className="mt-3 max-w-xl text-slate-300">{p.short}</p>
               {summary && <p className="mt-4 text-xl font-bold text-white">{summary}</p>}
-              {trial && <p className="mt-2 text-sm font-semibold text-cyan">{t.product.trial}</p>}
+              {trial && <p className="mt-2 text-sm font-semibold text-cyan">{trial}</p>}
               <div className="mt-7 flex flex-wrap gap-3">
                 <CtaLink cta={cta} className="btn-primary" />
-                <a href="#pricing" className="btn-ghost-dark">{t.product.pricing}</a>
+                {pricingHref
+                  ? <a href={pricingHref} target="_blank" rel="noopener noreferrer" className="btn-ghost-dark">{t.product.pricing}<Icon name="external" className="h-4 w-4" /></a>
+                  : <a href="#pricing" className="btn-ghost-dark">{t.product.pricing}</a>}
               </div>
               {siteUrl && <p className="mt-5 flex max-w-xl items-start gap-2 text-sm text-slate-300"><Icon name="shield" className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />{t.product.independent}</p>}
             </div>
@@ -145,12 +149,13 @@ export default async function ProductPage({ params }: P) {
           )}
 
           <Block id="pricing" title={t.product.pricing}>
+            {trial && !liveDownload && <p className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800"><Icon name="check" className="h-4 w-4" />{trial}</p>}
             {liveDownload && (
               <div className="mb-4 card flex flex-col items-start gap-4 border-emerald-200 bg-emerald-50/50 p-6 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1">
                   <p className="flex items-center gap-2 text-lg font-bold text-emerald-800"><Icon name="download" className="h-5 w-5" />{t.product.availableDownload}</p>
                   <p className="text-sm text-ink-muted">{t.product.downloadNow}</p>
-                  {trial && <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800"><Icon name="check" className="h-4 w-4" />{t.product.trial}</p>}
+                  {trial && <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800"><Icon name="check" className="h-4 w-4" />{trial}</p>}
                   <p className="pt-1 text-sm"><span className="text-ink-muted">{t.product.licenseModel}: </span><span className="font-semibold text-navy">{modelLabel}</span>
                     {summary && summary !== modelLabel && <><span className="mx-2 text-ink-muted">·</span><span className="text-ink-muted">{t.product.priceLabel}: </span><span className="font-semibold text-navy">{summary}</span></>}</p>
                 </div>
@@ -172,7 +177,12 @@ export default async function ProductPage({ params }: P) {
                   </div>
                 ))}
               </div>
-            ) : liveDownload ? null : p.pricingModel === "free" ? (
+            ) : liveDownload ? null : pricingHref ? (
+              <div className="card flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-ink-muted">{t.product.pricingOnSite}</p>
+                <a href={pricingHref} target="_blank" rel="noopener noreferrer" className="btn-primary shrink-0">{t.product.viewPricing}<Icon name="external" className="h-4 w-4" /></a>
+              </div>
+            ) : p.pricingModel === "free" ? (
               <div className="card flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-3xl font-extrabold text-navy">{t.catalog.models.free}</p>
                 <CtaLink cta={cta} className="btn-primary shrink-0" />

@@ -53,7 +53,11 @@ export async function saveResource(key: string, id: string, fd: FormData) {
       if (f.type === "select" && !f.nullable) values[f.name] = null;
       continue;
     }
-    if (f.type === "number") { const n = Number(raw); if (!Number.isFinite(n)) return back(here, `error=${encodeURIComponent(f.label + " must be a number")}`); values[f.name] = n; }
+    if (f.type === "number") {
+      const n = Number(raw); if (!Number.isFinite(n)) return back(here, `error=${encodeURIComponent(f.label + " must be a number")}`);
+      if ((f.integer && !Number.isInteger(n)) || (f.min != null && n < f.min) || (f.max != null && n > f.max)) return back(here, `error=${encodeURIComponent(f.label + " must be " + (f.integer ? "a whole number" : "a number") + (f.min != null && f.max != null ? ` between ${f.min} and ${f.max}` : ""))}`);
+      values[f.name] = n;
+    }
     else if (f.type === "url") {
       const ok = /^https:\/\/[^\s]+$/i.test(raw) || (key === "media" && /^\/media\/[A-Za-z0-9._/-]+$/.test(raw));
       if (!ok) return back(here, `error=${encodeURIComponent(f.label + " must be an https:// URL")}`);

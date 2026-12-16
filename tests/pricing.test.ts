@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parsePrice, priceSummary, priceParts, sortPrices, money, labelsFromDict, MODEL_INTERVALS, STANDARD_PLANS } from "../src/lib/pricing";
+import { parsePrice, priceSummary, priceParts, sortPrices, money, labelsFromDict, MODEL_INTERVALS, STANDARD_PLANS, trialText, resolvePricingUrl } from "../src/lib/pricing";
 import { answer, type Knowledge } from "../src/lib/assistant";
 import en from "../src/lib/i18n/en";
 import fr from "../src/lib/i18n/fr";
@@ -65,4 +65,19 @@ test("assistant: general pricing lists every published price; unpriced products 
 test("assistant: prices in French and Arabic use their language and local number format", () => {
   assert.match(answer("combien coûte SmartManager Clinic ?", "fr", mk("fr", priced)).answer, /29,00/);
   assert.match(answer("كم سعر SmartManager Loyalty", "ar", mk("ar", priced)).answer, /99\.00/);
+});
+
+test("trial text: singular/plural per language (Arabic has dual and 3-10 forms)", () => {
+  assert.equal(trialText(7, "en"), "Try it free for 7 days"); assert.equal(trialText(1, "en"), "Try it free for 1 day");
+  assert.equal(trialText(14, "fr"), "Essayez-le gratuitement pendant 14 jours"); assert.equal(trialText(1, "fr"), "Essayez-le gratuitement pendant 1 jour");
+  assert.equal(trialText(1, "ar"), "جرّبه مجانًا لمدة يوم واحد"); assert.equal(trialText(2, "ar"), "جرّبه مجانًا لمدة يومين");
+  assert.equal(trialText(7, "ar"), "جرّبه مجانًا لمدة 7 أيام"); assert.equal(trialText(14, "ar"), "جرّبه مجانًا لمدة 14 يومًا");
+});
+
+test("pricing page link: {lang} is replaced, only https is accepted", () => {
+  assert.equal(resolvePricingUrl("https://ai-agent.smartmanager.me/{lang}/pricing", "fr"), "https://ai-agent.smartmanager.me/fr/pricing");
+  assert.equal(resolvePricingUrl("https://clinic.smartmanager.me/#pricing", "ar"), "https://clinic.smartmanager.me/#pricing");
+  assert.equal(resolvePricingUrl("http://example.com/pricing", "en"), null);
+  assert.equal(resolvePricingUrl("javascript:alert(1)", "en"), null);
+  assert.equal(resolvePricingUrl(null, "en"), null); assert.equal(resolvePricingUrl("", "en"), null);
 });

@@ -39,7 +39,7 @@ function FieldInput({ f, value, opts }: { f: Field; value: any; opts: Awaited<Re
   } else if (f.type === "textarea") input = <textarea {...common} rows={3} defaultValue={v} />;
   else if (f.type === "datetime") input = <input {...common} type="datetime-local" defaultValue={value ? new Date(value).toISOString().slice(0, 16) : ""} />;
   else if (f.type === "color") input = <input {...common} type="color" defaultValue={v || "#3478F6"} className="h-10 w-20 rounded-lg border border-slate-300" />;
-  else input = <input {...common} type={f.type === "number" ? "number" : "text"} step={f.type === "number" ? "any" : undefined} defaultValue={v} required={f.required} dir={f.type === "url" || f.name === "slug" ? "ltr" : undefined} />;
+  else input = <input {...common} type={f.type === "number" ? "number" : "text"} step={f.type === "number" ? (f.integer ? 1 : "any") : undefined} min={f.type === "number" ? f.min : undefined} max={f.type === "number" ? f.max : undefined} defaultValue={v} required={f.required} dir={f.type === "url" || f.name === "slug" ? "ltr" : undefined} />;
   return (
     <div>{f.type !== "checkbox" && <label className="label" htmlFor={id}>{f.label}{f.required && " *"}</label>}{input}{f.help && <p className="mt-1 text-xs text-ink-muted">{f.help}</p>}</div>
   );

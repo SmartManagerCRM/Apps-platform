@@ -4,7 +4,7 @@ import type { Price } from "./pricing";
 
 export type ProductView = {
   id: string; slug: string; type: string; status: string; pricingModel: string; ctaMode: string;
-  externalUrl: string | null; icon: string; accent: string; featured: boolean; checkoutProviderId: string | null;
+  externalUrl: string | null; trialDays: number | null; pricingUrl: string | null; icon: string; accent: string; featured: boolean; checkoutProviderId: string | null;
   category: { slug: string; name: string } | null;
   name: string; tagline: string; short: string; description: string;
   features: string[]; benefits: string[]; how: { title: string; text: string }[]; targets: string[]; tech: string[];
@@ -25,7 +25,7 @@ function toProduct(r: Row, locale: Locale): ProductView {
   const t = pick<any>(r.translations, locale);
   return {
     id: r.id, slug: r.slug, type: r.product_type, status: r.status, pricingModel: r.pricing_model, ctaMode: r.cta_mode,
-    externalUrl: r.external_url, icon: r.icon_key, accent: r.accent, featured: r.featured, checkoutProviderId: r.checkout_provider_id,
+    externalUrl: r.external_url, trialDays: r.trial_days == null ? null : Number(r.trial_days), pricingUrl: r.pricing_url ?? null, icon: r.icon_key, accent: r.accent, featured: r.featured, checkoutProviderId: r.checkout_provider_id,
     category: r.cat_slug ? { slug: r.cat_slug, name: pick<any>(r.cat_tr, locale).name ?? r.cat_slug } : null,
     name: t.name ?? r.slug, tagline: t.tagline ?? "", short: t.short ?? "", description: t.description ?? "",
     features: arr(t.features), benefits: arr(t.benefits), how: arr(t.how), targets: arr(t.targets), tech: arr(t.tech), faq: arr(t.faq),

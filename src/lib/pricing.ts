@@ -61,3 +61,21 @@ export function parsePrice(raw: string): number | null {
   if (!Number.isFinite(n) || n <= 0 || n > MAX_PRICE || Math.round(n * 100) / 100 !== n) return NaN;
   return n;
 }
+
+/** "Try it free for 7 days" in each language, with the right plural/dual forms. */
+export function trialText(days: number, locale: Locale): string {
+  const n = Math.round(days);
+  if (locale === "fr") return `Essayez-le gratuitement pendant ${n} ${n === 1 ? "jour" : "jours"}`;
+  if (locale === "ar") {
+    const d = n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n >= 3 && n <= 10 ? `${n} أيام` : `${n} يومًا`;
+    return `جرّبه مجانًا لمدة ${d}`;
+  }
+  return `Try it free for ${n} ${n === 1 ? "day" : "days"}`;
+}
+
+/** The pricing page of an independent product website: https only; {lang} becomes the visitor's language. */
+export function resolvePricingUrl(url: string | null | undefined, locale: Locale): string | null {
+  if (!url) return null;
+  const u = url.replace(/\{lang\}/g, locale);
+  return /^https:\/\/[^\s]+$/i.test(u) ? u : null;
+}

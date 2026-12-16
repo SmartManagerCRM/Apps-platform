@@ -290,3 +290,8 @@ CREATE TABLE IF NOT EXISTS rate_limits (
 -- Screenshots uploaded from the admin are stored in the database (survive redeploys) and served from /media/<id>.
 ALTER TABLE product_media ADD COLUMN IF NOT EXISTS data bytea;
 ALTER TABLE product_media ADD COLUMN IF NOT EXISTS mime text;
+
+-- Free trial length (days) shown on the product page, and a link to the pricing page of an independent product website.
+-- pricing_url may contain {lang} (replaced by en/fr/ar), e.g. https://ai-agent.smartmanager.me/{lang}/pricing
+ALTER TABLE products ADD COLUMN IF NOT EXISTS trial_days int CHECK (trial_days IS NULL OR trial_days BETWEEN 1 AND 365);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS pricing_url text;
