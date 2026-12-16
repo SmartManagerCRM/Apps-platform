@@ -83,6 +83,7 @@ const ar: Dict = {
     breadcrumbProducts: "المنتجات", overview: "نظرة عامة", screenshots: "لقطات الشاشة", demo: "عرض توضيحي للمنتج", features: "المزايا",
     benefits: "الفوائد", how: "كيف يعمل", targets: "لمن هذا المنتج", tech: "معلومات تقنية", pricing: "الأسعار", faq: "الأسئلة الشائعة",
     perMonth: "/ شهرياً", perYear: "/ سنوياً", oneTime: "دفعة واحدة", lifetime: "ترخيص مدى الحياة", priceTbd: "لم يتم نشر أسعار هذا المنتج بعد.",
+    availableDownload: "متاح للتنزيل", downloadNow: "هذا المنتج متاح الآن. نزّله الآن.", licenseModel: "نموذج الترخيص", priceLabel: "السعر",
     priceTbdCta: "تواصل معنا للحصول على عرض سعر", choosePlan: "اختر الخطة", planUnavailable: "الدفع غير متاح لهذه الخطة بعد.",
     independent: "يعمل هذا المنتج على منصته المستقلة. لا يلزم وجود حساب SmartManager.",
     noScreens: "ستتم إضافة لقطات الشاشة قريباً.", step: "الخطوة", openDemo: "افتح المنتج", downloads: "التنزيلات", noFaq: "",

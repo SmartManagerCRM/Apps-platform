@@ -82,6 +82,7 @@ const en = {
     breadcrumbProducts: "Products", overview: "Overview", screenshots: "Screenshots", demo: "Product demonstration", features: "Features",
     benefits: "Benefits", how: "How it works", targets: "Who it is for", tech: "Technical information", pricing: "Pricing", faq: "Frequently asked questions",
     perMonth: "/ month", perYear: "/ year", oneTime: "one-time", lifetime: "lifetime license", priceTbd: "Pricing for this product is not published yet.",
+    availableDownload: "Available for download", downloadNow: "This product is live. Download it now.", licenseModel: "License model", priceLabel: "Price",
     priceTbdCta: "Contact us for a quote", choosePlan: "Select plan", planUnavailable: "Checkout is not available for this plan yet.",
     independent: "This product runs on its own independent platform. A SmartManager account is not required.",
     noScreens: "Screenshots will be added soon.", step: "Step", openDemo: "Open live product", downloads: "Downloads", noFaq: "",

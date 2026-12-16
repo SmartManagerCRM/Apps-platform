@@ -41,6 +41,9 @@ export default async function ProductPage({ params }: P) {
   const summary = priceSummary(p.pricingModel, p.prices, locale, labelsFromDict(t as any));
   // For download products the external URL is the FILE, not a website: it must not also show as a "live product" / "own platform" link.
   const siteUrl = p.ctaMode === "download" || !p.externalUrl || !/^https:\/\//i.test(p.externalUrl) ? null : p.externalUrl;
+  // A live product the visitor can download right now: say so, show its price and license model, never send them to support.
+  const liveDownload = p.ctaMode === "download" && (p.status === "available" || p.status === "beta") && !!cta.download || (p.ctaMode === "download" && (p.status === "available" || p.status === "beta") && p.downloadCount > 0);
+  const modelLabel = (t.catalog.models as Record<string, string>)[p.pricingModel];
   const shots = media.filter((m) => m.kind === "screenshot");
   const demo = media.find((m) => m.kind === "demo-video");
   const intervalLabel = (pl: PlanView) => ({ month: t.product.perMonth, year: t.product.perYear, one_time: t.product.oneTime, lifetime: t.product.lifetime })[pl.interval];
@@ -133,6 +136,17 @@ export default async function ProductPage({ params }: P) {
           )}
 
           <Block id="pricing" title={t.product.pricing}>
+            {liveDownload && (
+              <div className="mb-4 card flex flex-col items-start gap-4 border-emerald-200 bg-emerald-50/50 p-6 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-1">
+                  <p className="flex items-center gap-2 text-lg font-bold text-emerald-800"><Icon name="download" className="h-5 w-5" />{t.product.availableDownload}</p>
+                  <p className="text-sm text-ink-muted">{t.product.downloadNow}</p>
+                  <p className="pt-1 text-sm"><span className="text-ink-muted">{t.product.licenseModel}: </span><span className="font-semibold text-navy">{modelLabel}</span>
+                    {summary && summary !== modelLabel && <><span className="mx-2 text-ink-muted">·</span><span className="text-ink-muted">{t.product.priceLabel}: </span><span className="font-semibold text-navy">{summary}</span></>}</p>
+                </div>
+                <CtaLink cta={cta} className="btn-primary shrink-0" />
+              </div>
+            )}
             {plans.length ? (
               <div className="grid gap-4 sm:grid-cols-2">
                 {plans.map((pl) => (
@@ -148,7 +162,7 @@ export default async function ProductPage({ params }: P) {
                   </div>
                 ))}
               </div>
-            ) : p.pricingModel === "free" ? (
+            ) : liveDownload ? null : p.pricingModel === "free" ? (
               <div className="card flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-3xl font-extrabold text-navy">{t.catalog.models.free}</p>
                 <CtaLink cta={cta} className="btn-primary shrink-0" />
