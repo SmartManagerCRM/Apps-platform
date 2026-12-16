@@ -30,12 +30,12 @@ export default async function AppUsers({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageTitle title="App users" sub="Everyone who started using SmartManager Installments: when they opened it, trial status, who signed in, and who paid. Updates automatically." action={<LiveRefresh />} />
+      <PageTitle title="App users" sub="One row per phone that started using SmartManager Installments: when it was first opened, trial status, who signed in, and who paid. Updates automatically." action={<LiveRefresh />} />
       {!r.ok ? <p role="alert" className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{MESSAGE[r.reason]}{r.reason === "unavailable" && <LiveRefresh seconds={10} />}</p> : (
         <>
           {r.stats && (
             <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {([["Installations", r.stats.installations], ["New today", r.stats.newToday], ["New (7 days)", r.stats.new7d], ["Active (7 days)", r.stats.active7d], ["Signed in", r.stats.signedIn], ["In trial", r.stats.trialsRunning], ["Paid customers", r.stats.paidCustomers], ["Payments", r.stats.paymentsSucceeded]] as [string, number][]).map(([label, n]) => (
+              {([["Users (devices)", r.stats.installations], ["New today", r.stats.newToday], ["New (7 days)", r.stats.new7d], ["Active (7 days)", r.stats.active7d], ["Signed in", r.stats.signedIn], ["In trial", r.stats.trialsRunning], ["Paid customers", r.stats.paidCustomers], ["Payments", r.stats.paymentsSucceeded]] as [string, number][]).map(([label, n]) => (
                 <div key={label} className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-2xl font-bold">{n}</p><p className="text-xs text-ink-muted">{label}</p></div>
               ))}
             </div>
@@ -62,7 +62,7 @@ export default async function AppUsers({ searchParams }: { searchParams: Promise
             <span className="text-ink-muted">{r.total ? (page - 1) * APP_USERS_PAGE + 1 : 0}–{Math.min(page * APP_USERS_PAGE, r.total)} of {r.total}</span>
             {page * APP_USERS_PAGE < r.total && <Link className="btn-outline" href={href({ page: String(page + 1) })}>Next</Link>}
           </div>
-          <p className="mt-6 text-xs text-ink-muted">Anonymous users have not signed in, so no e-mail is known. Payments and e-mails come from the app's activation service, not from this website's own customers.</p>
+          <p className="mt-6 text-xs text-ink-muted">One row = one phone: reinstalling or updating the app on the same phone is not counted again (apps installed before 17 Dec 2026 may appear once per reinstall). Anonymous users have not signed in, so no e-mail is known. Payments and e-mails come from the app's activation service, not from this website's own customers.</p>
         </>
       )}
     </>
