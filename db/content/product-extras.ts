@@ -77,42 +77,51 @@ export const extras: Record<string, Record<Lang, Extra>> = {
     en: {
       how: [{ title: "Define your rewards", text: "Set up rewards, VIP tiers and offers for your customers." }, { title: "Customers earn and return", text: "Customers collect rewards and receive smart offers that bring them back." }, { title: "Track retention", text: "See how your customers respond and keep improving your offers." }],
       faq: [
-        { q: "Is SmartManager Loyalty available?", a: "Not yet. It is marked “coming soon”. Availability and subscription plans will be published here when confirmed." },
-        { q: "What will it cover?", a: "Rewards, VIP programs, smart offers and customer-retention tools for retail, food and service businesses." }, SUPPORT.en] },
+        { q: "Is SmartManager Loyalty available?", a: "Yes. SmartManager Loyalty is available now. Use the Download button on this page; the Pricing section shows the license model and price." },
+        { q: "Can I try it before paying?", a: "Yes. You can try it free for 7 days." },
+        { q: "What does it cover?", a: "Rewards, VIP programs, smart offers and customer-retention tools for retail, food and service businesses." },
+        { q: "Where do I get help?", a: "Write to support@smartmanager.me and we will help you get set up." }] },
     fr: {
       how: [{ title: "Définissez vos récompenses", text: "Configurez récompenses, niveaux VIP et offres pour vos clients." }, { title: "Les clients cumulent et reviennent", text: "Les clients cumulent des récompenses et reçoivent des offres intelligentes qui les font revenir." }, { title: "Suivez la fidélisation", text: "Observez la réaction de vos clients et améliorez continuellement vos offres." }],
       faq: [
-        { q: "SmartManager Loyalty est-il disponible ?", a: "Pas encore. Il est marqué « bientôt disponible ». La disponibilité et les offres d’abonnement seront publiées ici une fois confirmées." },
-        { q: "Que couvrira-t-il ?", a: "Les récompenses, programmes VIP, offres intelligentes et outils de fidélisation pour les commerces, la restauration et les services." }, SUPPORT.fr] },
+        { q: "SmartManager Loyalty est-il disponible ?", a: "Oui. SmartManager Loyalty est disponible dès maintenant. Utilisez le bouton Télécharger de cette page ; la section Tarifs indique le modèle de licence et le prix." },
+        { q: "Puis-je l’essayer avant de payer ?", a: "Oui. Vous pouvez l’essayer gratuitement pendant 7 jours." },
+        { q: "Que couvre-t-il ?", a: "Les récompenses, programmes VIP, offres intelligentes et outils de fidélisation pour les commerces, la restauration et les services." },
+        { q: "Où obtenir de l’aide ?", a: "Écrivez à support@smartmanager.me et nous vous aiderons à l’installer." }] },
     ar: {
       how: [{ title: "حدّد مكافآتك", text: "أعدّ المكافآت ومستويات VIP والعروض لعملائك." }, { title: "يجمع العملاء ويعودون", text: "يجمع العملاء المكافآت ويتلقون عروضاً ذكية تعيدهم إليك." }, { title: "تابع الاحتفاظ بالعملاء", text: "اطّلع على تفاعل عملائك وواصل تحسين عروضك." }],
       faq: [
-        { q: "هل SmartManager Loyalty متاح؟", a: "ليس بعد. إنه معلَّم «قريباً». ستُنشر هنا التوفر وخطط الاشتراك عند تأكيدها." },
-        { q: "ماذا سيغطي؟", a: "المكافآت وبرامج VIP والعروض الذكية وأدوات الاحتفاظ بالعملاء لأنشطة التجزئة والمطاعم والخدمات." }, SUPPORT.ar] },
+        { q: "هل SmartManager Loyalty متاح؟", a: "نعم. SmartManager Loyalty متاح الآن. استخدم زر التنزيل في هذه الصفحة؛ ويعرض قسم الأسعار نموذج الترخيص والسعر." },
+        { q: "هل يمكنني تجربته قبل الدفع؟", a: "نعم. يمكنك تجربته مجانًا لمدة 7 أيام." },
+        { q: "ماذا يغطي؟", a: "المكافآت وبرامج VIP والعروض الذكية وأدوات الاحتفاظ بالعملاء لأنشطة التجزئة والمطاعم والخدمات." },
+        { q: "أين أجد المساعدة؟", a: "راسل support@smartmanager.me وسنساعدك في الإعداد." }] },
   },
 
   "smartmanager-installments": {
     en: {
       benefits: ["Keep installment sales and customers in one place", "Track payments and what is still due", "Stay on top of follow-ups instead of relying on notes"],
       how: [{ title: "Record the sale", text: "Add the customer and the installment sale." }, { title: "Track payments", text: "Record each payment as it is received." }, { title: "Follow up", text: "See who is due and follow up on time." }],
-      tech: ["Business application for managing installment sales", "Licensing and deployment details are available on request — contact us"],
+      tech: ["Business application for managing installment sales", "Download it from this page; the license model and price are shown in the Pricing section"],
       faq: [
-        { q: "Is SmartManager Installments available?", a: "Yes. SmartManager Installments is available now. Contact us at support@smartmanager.me for licensing and pricing." },
-        { q: "What does it manage?", a: "Installment sales, customers, payments and follow-ups." }, { q: "How do I get started?", a: "Contact us at support@smartmanager.me and we will help you get started. Plans and pricing are published on this page once they are confirmed." }] },
+        { q: "Is SmartManager Installments available?", a: "Yes. SmartManager Installments is available now. Use the Download button on this page; the Pricing section shows the license model and price." },
+        { q: "Can I try it before paying?", a: "Yes. You can try it free for 7 days." },
+        { q: "What does it manage?", a: "Installment sales, customers, payments and follow-ups." }, { q: "How do I get started?", a: "Download it from this page and record your first installment sale. If you need help, write to support@smartmanager.me." }] },
     fr: {
       benefits: ["Garder ventes à tempérament et clients au même endroit", "Suivre les paiements et ce qui reste dû", "Maîtriser les relances plutôt que de compter sur des notes"],
       how: [{ title: "Enregistrez la vente", text: "Ajoutez le client et la vente à tempérament." }, { title: "Suivez les paiements", text: "Enregistrez chaque paiement reçu." }, { title: "Relancez", text: "Voyez qui doit payer et relancez à temps." }],
-      tech: ["Application métier de gestion des ventes à tempérament", "Les détails de licence et de déploiement sont disponibles sur demande — contactez-nous"],
+      tech: ["Application métier de gestion des ventes à tempérament", "Téléchargez-le depuis cette page ; le modèle de licence et le prix figurent dans la section Tarifs"],
       faq: [
-        { q: "SmartManager Installments est-il disponible ?", a: "Oui. SmartManager Installments est disponible dès maintenant. Écrivez à support@smartmanager.me pour la licence et les tarifs." },
-        { q: "Que permet-il de gérer ?", a: "Les ventes à tempérament, les clients, les paiements et les relances." }, { q: "Comment commencer ?", a: "Écrivez-nous à support@smartmanager.me et nous vous aiderons à démarrer. Les offres et les prix sont publiés sur cette page une fois confirmés." }] },
+        { q: "SmartManager Installments est-il disponible ?", a: "Oui. SmartManager Installments est disponible dès maintenant. Utilisez le bouton Télécharger de cette page ; la section Tarifs indique le modèle de licence et le prix." },
+        { q: "Puis-je l’essayer avant de payer ?", a: "Oui. Vous pouvez l’essayer gratuitement pendant 7 jours." },
+        { q: "Que permet-il de gérer ?", a: "Les ventes à tempérament, les clients, les paiements et les relances." }, { q: "Comment commencer ?", a: "Téléchargez-le depuis cette page et enregistrez votre première vente à tempérament. Besoin d’aide ? Écrivez à support@smartmanager.me." }] },
     ar: {
       benefits: ["إبقاء مبيعات التقسيط والعملاء في مكان واحد", "تتبع الدفعات وما لا يزال مستحقاً", "متابعة التحصيل بدلاً من الاعتماد على الملاحظات"],
       how: [{ title: "سجّل عملية البيع", text: "أضف العميل وعملية البيع بالتقسيط." }, { title: "تتبّع الدفعات", text: "سجّل كل دفعة عند استلامها." }, { title: "تابع التحصيل", text: "اعرف من حان موعد سداده وتابعه في وقته." }],
-      tech: ["تطبيق أعمال لإدارة مبيعات التقسيط", "تفاصيل الترخيص والنشر متاحة عند الطلب — تواصل معنا"],
+      tech: ["تطبيق أعمال لإدارة مبيعات التقسيط", "نزّله من هذه الصفحة؛ ويظهر نموذج الترخيص والسعر في قسم الأسعار"],
       faq: [
-        { q: "هل SmartManager Installments متاح؟", a: "نعم. SmartManager Installments متاح الآن. راسل support@smartmanager.me للترخيص والأسعار." },
-        { q: "ماذا يدير؟", a: "مبيعات التقسيط والعملاء والدفعات ومتابعات التحصيل." }, { q: "كيف أبدأ؟", a: "راسلنا على support@smartmanager.me وسنساعدك على البدء. وتُنشر الخطط والأسعار في هذه الصفحة بعد تأكيدها." }] },
+        { q: "هل SmartManager Installments متاح؟", a: "نعم. SmartManager Installments متاح الآن. استخدم زر التنزيل في هذه الصفحة؛ ويعرض قسم الأسعار نموذج الترخيص والسعر." },
+        { q: "هل يمكنني تجربته قبل الدفع؟", a: "نعم. يمكنك تجربته مجانًا لمدة 7 أيام." },
+        { q: "ماذا يدير؟", a: "مبيعات التقسيط والعملاء والدفعات ومتابعات التحصيل." }, { q: "كيف أبدأ؟", a: "نزّله من هذه الصفحة وسجّل أول عملية بيع بالتقسيط. وإن احتجت مساعدة فراسل support@smartmanager.me." }] },
   },
 };
 

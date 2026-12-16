@@ -61,13 +61,34 @@ await nav.getByRole("button", { name: "Settings" }).click(); const sw = p.locato
 ok((await sw.getAttribute("aria-checked")) !== before, "settings toggle switches on/off");
 await nav.getByRole("button", { name: "Dashboard" }).click(); ok(await p.locator("text=Business Overview").first().isVisible(), "tab “Dashboard” returns to the overview");
 
-// ── Notify me (replaces the dead “Coming soon” buttons)
+// ── Product actions: "Notify me" for coming-soon products (if any), real actions for live ones
 p = await open("/en/products");
 ok(await p.locator("main [aria-disabled=true], main button[disabled]").count() === 0, "no disabled / dead buttons left on the products page");
-const notify = p.getByRole("link", { name: "Notify me" }); const soonCards = await p.locator("article:has-text('Coming soon')").count(); ok(await notify.count() === soonCards && soonCards >= 1, `every coming-soon card has a working “Notify me” link (${await notify.count()} of ${soonCards})`);
-await notify.first().click(); await p.waitForURL(/\/en\/contact\?subject=/); await p.waitForTimeout(500);
-ok(/Notify me: SmartManager/.test(await p.inputValue("#c-subject")), "contact form opens with the subject prefilled");
-p = await open("/en/products/smartmanager-loyalty"); ok(await p.getByRole("link", { name: "Notify me" }).count() >= 1 || await p.locator("text=Available").count() >= 1 && await p.locator("[aria-disabled=true]").count() === 0, "product page hero has “Notify me”, not a dead button");
+const notify = p.getByRole("link", { name: "Notify me" }); const soonCards = await p.locator("article:has-text('Coming soon')").count();
+ok(await notify.count() === soonCards, `every coming-soon card has a working “Notify me” link, and only those (${await notify.count()} of ${soonCards})`);
+if (soonCards) { await notify.first().click(); await p.waitForURL(/\/en\/contact\?subject=/); await p.waitForTimeout(500); ok(/Notify me: SmartManager/.test(await p.inputValue("#c-subject")), "contact form opens with the subject prefilled"); }
+else { p = await open("/en/contact?subject=" + encodeURIComponent("Notify me: SmartManager Test")); ok(/Notify me: SmartManager Test/.test(await p.inputValue("#c-subject")), "contact form prefills the subject (no coming-soon products at the moment)"); }
+// every live product card offers a real action (download / visit / learn), never a dead or “contact” stand-in for a download
+p = await open("/en/products");
+const cards = p.locator("article"); const nCards = await cards.count(); let liveOk = 0;
+for (let k = 0; k < nCards; k++) { const c = cards.nth(k); if (await c.locator("text=Coming soon").count()) continue; if (await c.locator("a[href]").count() >= 1) liveOk++; }
+ok(liveOk === nCards - soonCards && liveOk >= 1, `every live product card has a working link (${liveOk} of ${nCards - soonCards})`);
+
+// Live downloadable products: availability, license model, free trial, a Download action, and no “contact us for a quote” / “coming soon” leftovers
+for (const slug of ["smartmanager-loyalty", "smartmanager-installments"]) {
+  p = await open(`/en/products/${slug}`);
+  const body = await p.locator("main").evaluate((m) => m.textContent); // includes collapsed FAQ answers
+  const live = /Available for download/.test(body);
+  if (live) {
+    ok(/License model:/.test(body) && /Try it free for 7 days/.test(body), `${slug}: pricing shows availability, license model and the 7-day free trial`);
+    ok(await p.locator("#pricing a[download]").count() >= 1, `${slug}: pricing section has a Download button`);
+    ok(!/Contact us for a quote|coming soon|Not yet\./i.test(body), `${slug}: no “contact for a quote” / “coming soon” / “not yet” leftovers (page + FAQ)`);
+  } else ok(await p.getByRole("link", { name: "Notify me" }).count() >= 1 && await p.locator("[aria-disabled=true]").count() === 0, `${slug}: not live → hero has “Notify me”, not a dead button`);
+}
+p = await open("/en/faq"); const faqText = await p.locator("main").evaluate((m) => m.textContent); // collapsed answers are still in the DOM
+ok(/Can I try a downloadable product/i.test(faqText), "FAQ page lists the new trial question");
+ok(/free for 7 days/i.test(faqText), "FAQ page mentions the 7-day free trial for downloadable products");
+ok(!/official app stores/i.test(faqText), "FAQ no longer says mobile apps are only distributed through app stores");
 
 // ── French + Arabic assistant (Arabic: mirrored to the bottom-LEFT corner)
 p = await open("/fr"); const fa = p.locator("section[aria-label='Assistant IA']");

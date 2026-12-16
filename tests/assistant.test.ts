@@ -15,7 +15,7 @@ const K = { en: mk("en"), fr: mk("fr"), ar: mk("ar") };
 const a = (q: string, l: "en" | "fr" | "ar" = "en", i?: any) => answer(q, l, K[l], i);
 
 test("each product is found by its name and reports its real status", () => {
-  for (const [q, name, avail] of [["tell me about the AI Agent", "AI Agent", true], ["what is SmartManager Clinic", "Clinic", true], ["what is SmartManager Installments", "Installments", true], ["tell me about SmartManager Loyalty", "Loyalty", false], ["AI Ordering Assistant", "Ordering", false]] as const) {
+  for (const [q, name, avail] of [["tell me about the AI Agent", "AI Agent", true], ["what is SmartManager Clinic", "Clinic", true], ["what is SmartManager Installments", "Installments", true], ["tell me about SmartManager Loyalty", "Loyalty", true], ["AI Ordering Assistant", "Ordering", false]] as const) {
     const r = a(q); assert.match(r.answer, new RegExp(name), q);
     assert.equal(/available now/i.test(r.answer), avail, `${q}: availability wording`);
     assert.ok(r.links.length >= 1, q);
