@@ -43,6 +43,7 @@ export default async function ProductPage({ params }: P) {
   const siteUrl = p.ctaMode === "download" || !p.externalUrl || !/^https:\/\//i.test(p.externalUrl) ? null : p.externalUrl;
   // A live product the visitor can download right now: say so, show its price and license model, never send them to support.
   const liveDownload = p.ctaMode === "download" && (p.status === "available" || p.status === "beta") && !!cta.download || (p.ctaMode === "download" && (p.status === "available" || p.status === "beta") && p.downloadCount > 0);
+  const trial = liveDownload && p.pricingModel !== "free";
   const modelLabel = (t.catalog.models as Record<string, string>)[p.pricingModel];
   const shots = media.filter((m) => m.kind === "screenshot");
   const demo = media.find((m) => m.kind === "demo-video");
@@ -80,6 +81,7 @@ export default async function ProductPage({ params }: P) {
               <p className="mt-5 text-xl font-semibold text-cyan">{p.tagline}</p>
               <p className="mt-3 max-w-xl text-slate-300">{p.short}</p>
               {summary && <p className="mt-4 text-xl font-bold text-white">{summary}</p>}
+              {trial && <p className="mt-2 text-sm font-semibold text-cyan">{t.product.trial}</p>}
               <div className="mt-7 flex flex-wrap gap-3">
                 <CtaLink cta={cta} className="btn-primary" />
                 <a href="#pricing" className="btn-ghost-dark">{t.product.pricing}</a>
@@ -141,6 +143,7 @@ export default async function ProductPage({ params }: P) {
                 <div className="space-y-1">
                   <p className="flex items-center gap-2 text-lg font-bold text-emerald-800"><Icon name="download" className="h-5 w-5" />{t.product.availableDownload}</p>
                   <p className="text-sm text-ink-muted">{t.product.downloadNow}</p>
+                  {trial && <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800"><Icon name="check" className="h-4 w-4" />{t.product.trial}</p>}
                   <p className="pt-1 text-sm"><span className="text-ink-muted">{t.product.licenseModel}: </span><span className="font-semibold text-navy">{modelLabel}</span>
                     {summary && summary !== modelLabel && <><span className="mx-2 text-ink-muted">·</span><span className="text-ink-muted">{t.product.priceLabel}: </span><span className="font-semibold text-navy">{summary}</span></>}</p>
                 </div>
