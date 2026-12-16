@@ -12,6 +12,7 @@ const NAV: { href: string; label: string; mod: Module }[] = [
   { href: "/admin/r/plans", label: "Pricing & models", mod: "pricing" },
   { href: "/admin/r/media", label: "Screenshots & media", mod: "media" },
   { href: "/admin/r/downloads", label: "Downloads & versions", mod: "downloads" },
+  { href: "/admin/app-users", label: "App users (live)", mod: "app_users" },
   { href: "/admin/customers", label: "Customers", mod: "customers" },
   { href: "/admin/purchases", label: "Purchases", mod: "purchases" },
   { href: "/admin/subscriptions", label: "Subscriptions", mod: "subscriptions" },
