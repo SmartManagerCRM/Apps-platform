@@ -58,8 +58,10 @@ try {
   }
   await thumbs().first().locator("xpath=..").getByRole("button", { name: "Remove" }).click(); await p.waitForTimeout(2000);
   ok(await thumbs().count() === 1, "removing a screenshot updates the form");
-  ok((await ctx.request.get(BASE + srcs[0])).status() === 404, "removed screenshot is no longer served");
-  if (!UNPUB) { const s = await ctx.newPage(); await go(s, `/en/products/${slug}`); ok(await s.locator("#screenshots img").count() === 1, "product page shows the remaining screenshot"); await s.close(); }
+  // Several server processes / an edge cache may serve the old copy for up to ~a minute: wait for it to settle.
+  const until = async (fn, ms = 100000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await new Promise((r) => setTimeout(r, 5000)); } return false; };
+  ok(await until(async () => (await ctx.request.get(`${BASE}${srcs[0]}?x=${Date.now()}`)).status() === 404), "removed screenshot is no longer served (within ~1 min)");
+  if (!UNPUB) { ok(await until(async () => { const s = await ctx.newPage(); await go(s, `/en/products/${slug}`); const n = await s.locator("#screenshots img").count(); await s.close(); return n === 1; }), "product page shows the remaining screenshot (within ~1 min)"); }
   ok(errs.length === 0, `no page errors ${errs.join(" | ")}`);
 } finally {
   if (pid) { await go(p, `/admin/r/products/${pid}`); await p.getByRole("button", { name: "Delete" }).click(); await p.waitForTimeout(2500); await go(p, "/admin/r/products"); ok(!(await p.locator("table").innerText()).includes(NAME), "test product deleted (cleanup)"); }
