@@ -286,3 +286,7 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   hits int NOT NULL DEFAULT 1,
   PRIMARY KEY (key, window_start)
 );
+
+-- Screenshots uploaded from the admin are stored in the database (survive redeploys) and served from /media/<id>.
+ALTER TABLE product_media ADD COLUMN IF NOT EXISTS data bytea;
+ALTER TABLE product_media ADD COLUMN IF NOT EXISTS mime text;

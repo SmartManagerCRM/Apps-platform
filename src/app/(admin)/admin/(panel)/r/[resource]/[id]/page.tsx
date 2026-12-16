@@ -9,6 +9,7 @@ import { deleteResource, deleteVersion, revokeLicense, saveResource, saveVersion
 import { ALLOWED_EXT } from "@/lib/storage";
 import { formatBytes } from "@/lib/downloads";
 import { locales } from "@/lib/i18n/config";
+import { ScreenshotManager } from "@/components/admin/ScreenshotManager";
 import { loadProductPrices } from "@/lib/admin/price-sync";
 
 export default async function Edit({ params, searchParams }: { params: Promise<{ resource: string; id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
@@ -26,6 +27,7 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
     if (r.pricing) row = { ...row, ...(await loadProductPrices(id)) };
   }
   const versions = r.extra === "downloadVersions" && row ? await sql<Row[]>`SELECT * FROM download_versions WHERE download_id = ${id} ORDER BY release_date DESC, version DESC` : [];
+  const shots = r.pricing ? (isNew ? [] : await sql<Row[]>`SELECT id, url FROM product_media WHERE product_id = ${id} AND kind = 'screenshot' ORDER BY sort, id`) : null;
   const accept = Object.keys(ALLOWED_EXT).join(",");
 
   return (
@@ -37,6 +39,7 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
         </div>} />
       <Flash sp={sp} />
       <ResourceForm r={r} row={row} action={saveResource.bind(null, r.key, id)} />
+      {shots && <ScreenshotManager productId={isNew ? null : id} items={shots.map((s) => ({ id: s.id as string, url: s.url as string }))} />}
 
       {r.extra === "downloadVersions" && row && (
         <section className="mt-10">

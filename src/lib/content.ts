@@ -68,7 +68,7 @@ export async function getPlans(productId: string, locale: Locale): Promise<PlanV
 }
 
 export async function getMedia(productId: string, locale: Locale) {
-  const rows = await sql<Row[]>`SELECT * FROM product_media WHERE product_id = ${productId} ORDER BY sort, id`;
+  const rows = await sql<Row[]>`SELECT id, kind, url, alt FROM product_media WHERE product_id = ${productId} ORDER BY sort, id`;
   return rows.map((r) => ({ id: r.id as string, kind: r.kind as string, url: r.url as string, alt: (pick<any>(r.alt, locale) as any)?.text ?? "" }));
 }
 

@@ -88,7 +88,12 @@ export default async function ProductPage({ params }: P) {
               </div>
               {siteUrl && <p className="mt-5 flex max-w-xl items-start gap-2 text-sm text-slate-300"><Icon name="shield" className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />{t.product.independent}</p>}
             </div>
-            <div className="pb-8">{p.type === "ai" || p.type === "saas" ? <AgentMock t={t.mock} /> : null}</div>
+            <div className="pb-8">{shots[0] ? (
+              <a href={shots[0].url} target="_blank" rel="noopener noreferrer" aria-label={shots[0].alt || p.name}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={shots[0].url} alt={shots[0].alt || p.name} fetchPriority="high" decoding="async" className="w-full rounded-2xl border border-white/10 shadow-card" />
+              </a>
+            ) : p.type === "ai" || p.type === "saas" ? <AgentMock t={t.mock} /> : null}</div>
           </div>
         </div>
       </section>
@@ -99,9 +104,11 @@ export default async function ProductPage({ params }: P) {
 
           <Block id="screenshots" title={t.product.screenshots}>
             {shots.length ? (
-              <div className="grid gap-4 sm:grid-cols-2">{shots.map((s) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={s.id} src={s.url} alt={s.alt} loading="lazy" decoding="async" className="w-full rounded-2xl border border-slate-200 shadow-card" />
+              <div className="grid gap-4 sm:grid-cols-2">{shots.map((s, i) => (
+                <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.alt || `${p.name} ${i + 1}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.url} alt={s.alt || `${p.name} — ${i + 1}`} loading="lazy" decoding="async" className="w-full rounded-2xl border border-slate-200 shadow-card" />
+                </a>
               ))}</div>
             ) : <p className="rounded-2xl bg-surface p-6 text-sm text-ink-muted">{t.product.noScreens}</p>}
           </Block>
