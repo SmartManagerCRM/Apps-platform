@@ -9,14 +9,22 @@ export default async function Purchases({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const { status } = sp;
   if (sp.source === "apps") return <AppPurchases sp={sp} />;
+  const productId = /^[0-9a-f-]{36}$/i.test(sp.product ?? "") ? (sp.product as string) : "";
+  const productList = await sql`SELECT id, slug FROM products ORDER BY slug`;
   const rows = await sql`SELECT o.*, p.slug AS product, pr.key AS provider FROM orders o LEFT JOIN products p ON p.id = o.product_id LEFT JOIN payment_providers pr ON pr.id = o.provider_id
-    ${status ? sql`WHERE o.status = ${status}` : sql``} ORDER BY o.created_at DESC LIMIT 300`;
+    WHERE (${status ?? ""}::text = '' OR o.status = ${status ?? ""}::text) AND (${productId}::text = '' OR o.product_id::text = ${productId}::text) ORDER BY o.created_at DESC LIMIT 300`;
+  const link = (over: Record<string, string>) => { const q = new URLSearchParams({ ...(status ? { status } : {}), ...(productId ? { product: productId } : {}), ...over }); for (const [k, v] of [...q]) if (!v) q.delete(k); return q.toString() ? `?${q}` : "?"; };
   const cols = ["created_at", "email", "product", "provider", "provider_order_ref", "amount", "currency", "status"] as const;
   return (
     <>
       <PageTitle title="Purchases" sub="Orders and transaction status. An order becomes “paid” only after a verified provider webhook; this list is read-only by design." />
       <SourceTabs base="/admin/purchases" source="site" />
-      <p className="mb-4 flex flex-wrap gap-2 text-sm">{["", "pending", "paid", "failed", "refunded", "cancelled"].map((s) => <a key={s} href={s ? `?status=${s}` : "?"} className={`chip ${status === s || (!status && !s) ? "bg-brand text-white" : "bg-white text-navy ring-1 ring-slate-200"}`}>{s || "all"}</a>)}</p>
+      <form className="mb-3 flex flex-wrap gap-2">
+        {status && <input type="hidden" name="status" value={status} />}
+        <ProductSelect products={productList.map((x) => ({ id: x.id as string, name: x.slug as string }))} value={productId} />
+        <button className="btn-outline">Filter by product</button>
+      </form>
+      <p className="mb-4 flex flex-wrap gap-2 text-sm">{["", "pending", "paid", "failed", "refunded", "cancelled"].map((s) => <a key={s} href={link({ status: s })} className={`chip ${status === s || (!status && !s) ? "bg-brand text-white" : "bg-white text-navy ring-1 ring-slate-200"}`}>{s || "all"}</a>)}</p>
       <div className="table-wrap"><table><thead><tr>{cols.map((c) => <th key={c}>{c.replace("_", " ")}</th>)}</tr></thead><tbody>
         {rows.map((r) => <tr key={r.id}>{cols.map((c) => <td key={c} className={c === "email" || c === "provider_order_ref" ? "break-all" : ""}><Cell v={r[c]} /></td>)}</tr>)}
         {!rows.length && <tr><td colSpan={cols.length} className="py-10 text-center text-ink-muted">No orders yet.</td></tr>}
