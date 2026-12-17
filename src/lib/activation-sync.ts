@@ -22,7 +22,9 @@ async function call(path: string, body: unknown): Promise<{ status: number; json
 }
 
 export async function syncLicenseToActivation(licenseId: string): Promise<ActivationResult> {
-  const [l] = await sql<Row[]>`SELECT l.*, p.activation_product_id FROM licenses l JOIN products p ON p.id = l.product_id WHERE l.id = ${licenseId}`;
+  const [l] = await sql<Row[]>`SELECT l.*, p.activation_product_id, p.cta_mode FROM licenses l JOIN products p ON p.id = l.product_id WHERE l.id = ${licenseId}`;
+  // An installable product (download button) without an activation product ID cannot unlock its app: say so instead of staying silent.
+  if (l && !l.activation_product_id && l.cta_mode === "download") return { state: "skipped", detail: "no_mapping" };
   if (!l || !l.activation_product_id || !l.email) return { state: "skipped" };
   const save = (state: string) => sql`UPDATE licenses SET activation_sync = ${state} WHERE id = ${licenseId}`;
   if (!activationWriteConfigured()) { await save("not_configured"); return { state: "not_configured" }; }

@@ -131,7 +131,7 @@ export async function saveResource(key: string, id: string, fd: FormData) {
     try { sync = await syncLicenseEntitlement(savedId); } catch (e) { return back(`/admin/r/${key}/${savedId}`, `error=${encodeURIComponent("License saved, but the app could not be activated: " + msg(e))}`); }
     await audit(user.id, "license.activate", "licenses", savedId, { activated: sync?.activated ?? false, accountLinked: sync?.accountLinked ?? false });
     const app = await syncLicenseToActivation(savedId);
-    if (app.state !== "skipped") await audit(user.id, "license.activate_app", "licenses", savedId, { state: app.state, detail: app.detail ?? null });
+    if (app.state !== "skipped" || app.detail) await audit(user.id, "license.activate_app", "licenses", savedId, { state: app.state, detail: app.detail ?? null });
     const note = (!sync ? "" : !sync.activated ? "License saved. It is not active, so the app is not available to the customer."
       : sync.accountLinked ? "License saved and the app is activated: it now appears in the customer's My Products and Downloads."
       : "License saved and the app is activated for that email. It appears in My Products as soon as the customer signs in with that (verified) email address.") + appNote(app);
@@ -238,7 +238,7 @@ function appNote(a: ActivationResult): string {
     case "revoked": return " The installable app is not unlocked (license is not active).";
     case "not_configured": return " The installable app was NOT unlocked: the apps activation service write token (ACTIVATION_ADMIN_TOKEN) is not configured.";
     case "failed": return ` The installable app could NOT be unlocked (${a.detail}). The license is saved; use Save again to retry, or grant it in the activation console.`;
-    default: return "";
+    default: return a.detail === "no_mapping" ? " This is an installable product but it has no App activation product ID (Admin → Products), so the app is NOT unlocked by this license." : "";
   }
 }
 

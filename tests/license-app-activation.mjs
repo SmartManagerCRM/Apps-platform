@@ -55,6 +55,12 @@ try {
   // 5) product without an activation id → no calls
   calls.length = 0; r = await create(on, clinic.id); l = await lic(r.id); ok(calls.length === 0 && l.activation_sync === null && !/installable app/.test(r.note), "product without an activation id → nothing sent, no app message");
 
+  // 5b) installable product (download) WITHOUT an activation id → the admin is told, nothing is sent
+  const [inst] = await sql`SELECT id, cta_mode, activation_product_id FROM products WHERE slug = 'smartmanager-installments'`;
+  await sql`UPDATE products SET cta_mode = 'download', activation_product_id = NULL WHERE id = ${inst.id}`;
+  try { calls.length = 0; r = await create(on, inst.id); ok(calls.length === 0 && /no App activation product ID/.test(r.note), "installable product without an activation id → license saved, admin told the app is NOT unlocked and why"); }
+  finally { await sql`UPDATE products SET cta_mode = ${inst.cta_mode}, activation_product_id = ${inst.activation_product_id} WHERE id = ${inst.id}`; }
+
   // 6) server without the write token → saved, told plainly
   calls.length = 0; r = await create(off, loy.id); l = await lic(r.id);
   ok(!!r.id && calls.length === 0 && l.activation_sync === "not_configured" && /ACTIVATION_ADMIN_TOKEN/.test(r.note), "no write token configured → license saved, admin told the app was NOT unlocked and why");
