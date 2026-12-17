@@ -17,6 +17,7 @@ import { sendReset } from "@/lib/auth";
 import { adapterKeys } from "@/lib/payments/registry";
 import { removeFile } from "@/lib/storage";
 import { syncLicenseEntitlement } from "@/lib/license-sync";
+import { syncLicenseToActivation, type ActivationResult } from "@/lib/activation-sync";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const back = (path: string, q: string) => redirect(`${path}${path.includes("?") ? "&" : "?"}${q}`);
@@ -129,9 +130,11 @@ export async function saveResource(key: string, id: string, fd: FormData) {
     let sync: Awaited<ReturnType<typeof syncLicenseEntitlement>> = null;
     try { sync = await syncLicenseEntitlement(savedId); } catch (e) { return back(`/admin/r/${key}/${savedId}`, `error=${encodeURIComponent("License saved, but the app could not be activated: " + msg(e))}`); }
     await audit(user.id, "license.activate", "licenses", savedId, { activated: sync?.activated ?? false, accountLinked: sync?.accountLinked ?? false });
-    const note = !sync ? "" : !sync.activated ? "License saved. It is not active, so the app is not available to the customer."
+    const app = await syncLicenseToActivation(savedId);
+    if (app.state !== "skipped") await audit(user.id, "license.activate_app", "licenses", savedId, { state: app.state, detail: app.detail ?? null });
+    const note = (!sync ? "" : !sync.activated ? "License saved. It is not active, so the app is not available to the customer."
       : sync.accountLinked ? "License saved and the app is activated: it now appears in the customer's My Products and Downloads."
-      : "License saved and the app is activated for that email. It appears in My Products as soon as the customer signs in with that (verified) email address.";
+      : "License saved and the app is activated for that email. It appears in My Products as soon as the customer signs in with that (verified) email address.") + appNote(app);
     return back(`/admin/r/${key}/${savedId}`, `saved=1${note ? `&note=${encodeURIComponent(note)}` : ""}`);
   }
   return back(`/admin/r/${key}/${savedId}`, "saved=1");
@@ -228,11 +231,23 @@ export async function deleteMessage(id: string) {
   await audit(user.id, "message.delete", "contact_messages", id);
   return back("/admin/messages", "deleted=1");
 }
+/** Admin message about the installable app (apps activation service). */
+function appNote(a: ActivationResult): string {
+  switch (a.state) {
+    case "synced": return " The installable app is unlocked for the customer too (apps activation service).";
+    case "revoked": return " The installable app is not unlocked (license is not active).";
+    case "not_configured": return " The installable app was NOT unlocked: the apps activation service write token (ACTIVATION_ADMIN_TOKEN) is not configured.";
+    case "failed": return ` The installable app could NOT be unlocked (${a.detail}). The license is saved; use Save again to retry, or grant it in the activation console.`;
+    default: return "";
+  }
+}
+
 export async function revokeLicense(id: string) {
   const user = await requireStaff("licenses");
   if (!UUID.test(id)) return;
   await sql`UPDATE licenses SET status = 'revoked' WHERE id = ${id}`;
   await syncLicenseEntitlement(id); // the app stops being available to the customer too
+  const app = await syncLicenseToActivation(id); if (app.state !== "skipped") await audit(user.id, "license.revoke_app", "licenses", id, { state: app.state, detail: app.detail ?? null });
   await audit(user.id, "license.revoke", "licenses", id);
   return back("/admin/r/licenses", "saved=1");
 }
