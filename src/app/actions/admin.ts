@@ -18,6 +18,7 @@ import { adapterKeys } from "@/lib/payments/registry";
 import { removeFile } from "@/lib/storage";
 import { syncLicenseEntitlement } from "@/lib/license-sync";
 import { syncLicenseToActivation, type ActivationResult } from "@/lib/activation-sync";
+import { loadAppProducts } from "@/lib/activation";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const back = (path: string, q: string) => redirect(`${path}${path.includes("?") ? "&" : "?"}${q}`);
@@ -109,6 +110,11 @@ export async function saveResource(key: string, id: string, fd: FormData) {
       values.subscription_id = sub?.id ?? null;
     }
   }
+  // Every installable app (download button) is connected to the apps activation service from the start: the product ID defaults to smartmanager.<slug>.
+  let appConnected = false;
+  if (key === "products" && values.cta_mode === "download" && !values.activation_product_id) {
+    values.activation_product_id = `smartmanager.${String(values.slug).replace(/^smartmanager-/, "")}`; appConnected = true;
+  }
   if (key === "licenses" && isNew) {
     const { generateLicenseKey } = await import("@/lib/crypto");
     values.license_key = generateLicenseKey();
@@ -125,6 +131,15 @@ export async function saveResource(key: string, id: string, fd: FormData) {
     await audit(user.id, "products.prices", r.table, savedId, { model: values.pricing_model, currency: prices.currency, amounts: prices.amounts });
   }
   await audit(user.id, isNew ? `${key}.create` : `${key}.update`, r.table, savedId);
+  if (key === "products" && values.activation_product_id) {
+    // Check the ID exists in the activation service (when it is reachable) so a typo or a not-yet-registered app is caught at once.
+    const list = await loadAppProducts();
+    const known = list.ok ? list.products.some((p) => p.id === values.activation_product_id) : null;
+    const note = known === false
+      ? `Product saved. App activation product ID "${values.activation_product_id}"${appConnected ? " (set automatically)" : ""} was NOT found in the activation service: register the app there first (see docs/ENVIRONMENT.md), otherwise licenses cannot unlock it.`
+      : `Product saved and connected to the apps activation service as "${values.activation_product_id}"${appConnected ? " (set automatically)" : ""}: licenses created in Admin → Licenses will unlock the app.`;
+    return back(`/admin/r/${key}/${savedId}`, `saved=1&note=${encodeURIComponent(note)}`);
+  }
   if (key === "licenses") {
     // Activate the app for the customer: the license gets a matching entitlement (My Products, downloads, access link).
     let sync: Awaited<ReturnType<typeof syncLicenseEntitlement>> = null;

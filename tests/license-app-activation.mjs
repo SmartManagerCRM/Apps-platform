@@ -13,6 +13,7 @@ const mock = createServer((req, res) => { let b = ""; req.on("data", (d) => (b +
   const body = b ? JSON.parse(b) : {}; calls.push({ method: req.method, url: req.url, auth: req.headers.authorization, body });
   if (failNext) { failNext = false; res.writeHead(500, { "content-type": "application/json" }); return res.end(JSON.stringify({ error: "boom" })); }
   res.writeHead(200, { "content-type": "application/json" });
+  if (req.method === "GET" && req.url === "/admin/api/products") return res.end(JSON.stringify({ products: [{ id: "smartmanager.loyalty", name: "Loyalty", active: true }, { id: "smartmanager.installments", name: "Installments", active: true }] }));
   if (req.url === "/admin/api/grant") return res.end(JSON.stringify({ ok: true, entitlementId: `ent_mock${++n}`, customerId: "cus_x" }));
   res.end(JSON.stringify({ ok: true, status: "revoked" })); }); }).listen(4599);
 const tag = Date.now().toString().slice(-7), email = `App-Act-${tag}@Example.com`;
@@ -60,6 +61,19 @@ try {
   await sql`UPDATE products SET cta_mode = 'download', activation_product_id = NULL WHERE id = ${inst.id}`;
   try { calls.length = 0; r = await create(on, inst.id); ok(calls.length === 0 && /no App activation product ID/.test(r.note), "installable product without an activation id → license saved, admin told the app is NOT unlocked and why"); }
   finally { await sql`UPDATE products SET cta_mode = ${inst.cta_mode}, activation_product_id = ${inst.activation_product_id} WHERE id = ${inst.id}`; }
+
+  // 5c) a NEW installable app: connected automatically (default ID smartmanager.<slug>), and the ID is checked against the service
+  const newProduct = async (slug, idField) => {
+    await on.goto(ON + "/admin/r/products/new");
+    await on.fill("#f-slug", slug); await on.selectOption("#f-product_type", "mobile"); await on.selectOption("#f-status", "available"); await on.selectOption("#f-cta_mode", "download"); await on.selectOption("#f-icon_key", "cube");
+    await on.fill("#tr-en-name", "ZZ App " + slug); await on.fill("#tr-en-tagline", "t"); await on.fill("#tr-en-short", "Temporary installable app."); await on.selectOption("#f-pricing_model", "lifetime");
+    if (idField) await on.fill("#f-activation_product_id", idField);
+    const note = await save(on); return { note, id: (on.url().match(/products\/([0-9a-f-]{36})/) || [])[1] };
+  };
+  const a1 = await newProduct(`zz-newapp-${tag}`); const [p1] = await sql`SELECT activation_product_id FROM products WHERE id = ${a1.id}`;
+  ok(p1.activation_product_id === `smartmanager.zz-newapp-${tag}` && /set automatically/.test(a1.note) && /NOT found in the activation service/.test(a1.note), "new installable app: ID derived automatically (smartmanager.<slug>) and the admin is warned it is not registered in the service yet");
+  const a2 = await newProduct(`zz-known-${tag}`, "smartmanager.loyalty"); ok(/connected to the apps activation service as "smartmanager.loyalty"/.test(a2.note) && !/NOT found/.test(a2.note), "an ID that exists in the activation service is confirmed as connected");
+  await sql`DELETE FROM products WHERE slug LIKE ${"zz-%-" + tag}`;
 
   // 6) server without the write token → saved, told plainly
   calls.length = 0; r = await create(off, loy.id); l = await lic(r.id);
