@@ -16,6 +16,7 @@ import { hashPassword, randomToken } from "@/lib/crypto";
 import { sendReset } from "@/lib/auth";
 import { adapterKeys } from "@/lib/payments/registry";
 import { removeFile } from "@/lib/storage";
+import { syncLicenseEntitlement } from "@/lib/license-sync";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const back = (path: string, q: string) => redirect(`${path}${path.includes("?") ? "&" : "?"}${q}`);
@@ -123,6 +124,16 @@ export async function saveResource(key: string, id: string, fd: FormData) {
     await audit(user.id, "products.prices", r.table, savedId, { model: values.pricing_model, currency: prices.currency, amounts: prices.amounts });
   }
   await audit(user.id, isNew ? `${key}.create` : `${key}.update`, r.table, savedId);
+  if (key === "licenses") {
+    // Activate the app for the customer: the license gets a matching entitlement (My Products, downloads, access link).
+    let sync: Awaited<ReturnType<typeof syncLicenseEntitlement>> = null;
+    try { sync = await syncLicenseEntitlement(savedId); } catch (e) { return back(`/admin/r/${key}/${savedId}`, `error=${encodeURIComponent("License saved, but the app could not be activated: " + msg(e))}`); }
+    await audit(user.id, "license.activate", "licenses", savedId, { activated: sync?.activated ?? false, accountLinked: sync?.accountLinked ?? false });
+    const note = !sync ? "" : !sync.activated ? "License saved. It is not active, so the app is not available to the customer."
+      : sync.accountLinked ? "License saved and the app is activated: it now appears in the customer's My Products and Downloads."
+      : "License saved and the app is activated for that email. It appears in My Products as soon as the customer signs in with that (verified) email address.";
+    return back(`/admin/r/${key}/${savedId}`, `saved=1${note ? `&note=${encodeURIComponent(note)}` : ""}`);
+  }
   return back(`/admin/r/${key}/${savedId}`, "saved=1");
   } finally { purge(); }
 }
@@ -221,6 +232,7 @@ export async function revokeLicense(id: string) {
   const user = await requireStaff("licenses");
   if (!UUID.test(id)) return;
   await sql`UPDATE licenses SET status = 'revoked' WHERE id = ${id}`;
+  await syncLicenseEntitlement(id); // the app stops being available to the customer too
   await audit(user.id, "license.revoke", "licenses", id);
   return back("/admin/r/licenses", "saved=1");
 }
