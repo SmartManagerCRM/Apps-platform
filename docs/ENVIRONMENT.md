@@ -13,3 +13,11 @@ Never commit real values. Use a separate secret set for each environment.
 | `PAY_HOSTED_WEBHOOK_SECRET` (or the env name you set per provider) | to take payments | Provider webhook secret. A provider cannot be enabled in admin unless its env var is set. |
 | `BOOTSTRAP_ADMIN_EMAIL/PASSWORD` | first seed only | Remove after the first super admin exists. |
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | optional | Extra spam protection (public key is build-time). |
+
+## App users page (SmartManager Installments activation service)
+| Variable | Required | Meaning |
+|---|---|---|
+| `ACTIVATION_API_URL` | for `/admin/app-users` | Origin of the activation service, e.g. `https://smartmanager-activation.smartmanagers.workers.dev`. |
+| `ACTIVATION_API_TOKEN` | for `/admin/app-users` | The **website read-only token** of that service (it can only read the user list and statistics; it cannot grant, suspend or change anything). Server-side only: never expose it to the browser. |
+
+When either is missing, the page explains that the service is not connected and everything else on the site works as before.
