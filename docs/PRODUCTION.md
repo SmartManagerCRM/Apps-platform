@@ -43,3 +43,12 @@ The chat window on the home / AI pages is a working assistant (`/api/assistant`)
 
 ## Product prices (Admin → Products)
 The product form has a **Prices** card that follows the *Pricing model*: subscription → monthly and/or annual price; one-time → one price; lifetime → one price; free / contact → no price (the site shows "Free" / "Contact for pricing"). Prices are written into the product's standard plans (`monthly`, `annual`, `one-time`, `lifetime`) in `pricing_plans`, so the same data drives product cards, the product page pricing section, the Applications / SaaS pages, search-engine structured data (Offer) and the assistant. Emptying a price unpublishes that plan (it is not deleted); plans with other codes and every checkout link / provider / feature setting are never touched. Checkout links and provider settings stay in **Admin → Pricing**. Prices are for display; the payment provider charges its own price. Amounts accept up to 2 decimals (`19.99`, `1,299.50`); currency is a 3-letter ISO code.
+
+## Licenses created in the admin activate the app
+
+Creating (or editing) a license in **Admin → Licenses** gives the customer access to the app straight away, the same as a verified payment does:
+
+- A matching **entitlement** is created and linked to the license. The app then shows in the customer's **My Products**, and downloads restricted to purchasers/licensed customers work.
+- It follows the license: **revoked / expired** license → the app is withdrawn; **limited-time** → access ends on the expiry date; **subscription** → ends with the subscription period; changing the license email or product moves the entitlement; setting a revoked license back to *active* re-activates it.
+- It is linked to an account only when that account's email is **verified**. Otherwise it is matched by email and appears as soon as the customer signs in with that verified address.
+- `db/backfill-license-entitlements.sql` (idempotent) gives the same to licenses created before this change; it has already been applied to staging and production.

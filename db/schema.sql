@@ -295,3 +295,11 @@ ALTER TABLE product_media ADD COLUMN IF NOT EXISTS mime text;
 -- pricing_url may contain {lang} (replaced by en/fr/ar), e.g. https://ai-agent.smartmanager.me/{lang}/pricing
 ALTER TABLE products ADD COLUMN IF NOT EXISTS trial_days int CHECK (trial_days IS NULL OR trial_days BETWEEN 1 AND 365);
 ALTER TABLE products ADD COLUMN IF NOT EXISTS pricing_url text;
+
+-- Installable apps are unlocked by the apps activation service (trial / paid). A product maps to its id there
+-- (e.g. smartmanager.installments) so licenses created in the admin can unlock the app too.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS activation_product_id text;
+ALTER TABLE licenses ADD COLUMN IF NOT EXISTS activation_entitlement_id text;
+ALTER TABLE licenses ADD COLUMN IF NOT EXISTS activation_sync text;
+UPDATE products SET activation_product_id = 'smartmanager.installments' WHERE slug = 'smartmanager-installments' AND activation_product_id IS NULL;
+UPDATE products SET activation_product_id = 'smartmanager.loyalty' WHERE slug = 'smartmanager-loyalty' AND activation_product_id IS NULL;

@@ -43,6 +43,7 @@ export const resources: Record<string, Resource> = {
       { name: "external_url", label: "Independent product website", type: "url", nullable: true, help: "https only. e.g. https://ai-agent.smartmanager.me/" },
       { name: "pricing_url", label: "Pricing page on that website", type: "url", nullable: true, help: "https only. The page's Pricing button opens it. Use {lang} for the language (en/fr/ar), e.g. https://ai-agent.smartmanager.me/{lang}/pricing" },
       { name: "trial_days", label: "Free trial (days)", type: "number", nullable: true, min: 1, max: 365, integer: true, help: "Leave empty for no trial. Shown as “Try it free for N days” on the product page." },
+      { name: "activation_product_id", label: "App activation product ID", type: "text", nullable: true, help: "For installable apps: the product ID in the apps activation service (e.g. smartmanager.installments). Licenses created in Admin → Licenses then also unlock the app for that customer. Leave empty for products without an installable app." },
       { name: "icon_key", label: "Icon", type: "select", options: ICONS.map((x) => ({ value: x, label: x })), required: true },
       { name: "accent", label: "Accent colour", type: "color", defaultValue: "#3478F6" },
       { name: "checkout_provider_id", label: "Default payment provider", type: "select", options: "providers", nullable: true },
@@ -126,9 +127,9 @@ export const resources: Record<string, Resource> = {
   },
   licenses: {
     key: "licenses", table: "licenses", module: "licenses", title: "License records", singular: "license",
-    select: "l.id, l.license_key, l.license_type, l.status, l.email, l.expires_at, l.max_activations, p.slug AS product", orderBy: "l.created_at DESC",
+    select: "l.id, l.license_key, l.license_type, l.status, l.email, l.expires_at, l.max_activations, l.activation_sync, p.slug AS product", orderBy: "l.created_at DESC",
     description: "Licenses are normally issued automatically after verified payment. Manual records are for support cases and are audited.",
-    columns: [{ key: "license_key", label: "Key" }, { key: "product", label: "Product" }, { key: "email", label: "Email" }, { key: "license_type", label: "Type" }, { key: "status", label: "Status" }, { key: "expires_at", label: "Expires" }],
+    columns: [{ key: "license_key", label: "Key" }, { key: "product", label: "Product" }, { key: "email", label: "Email" }, { key: "license_type", label: "Type" }, { key: "status", label: "Status" }, { key: "expires_at", label: "Expires" }, { key: "activation_sync", label: "App activation" }],
     fields: [
       { name: "product_id", label: "Product", type: "select", options: "products", required: true }, { name: "email", label: "Customer email", type: "text", required: true },
       { name: "license_type", label: "License type", type: "select", required: true, defaultValue: "lifetime",
