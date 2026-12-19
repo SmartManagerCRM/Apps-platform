@@ -46,7 +46,7 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
 export type Module =
   | "dashboard" | "products" | "categories" | "translations" | "pricing" | "media" | "downloads" | "customers"
   | "purchases" | "subscriptions" | "licenses" | "faq" | "pages" | "messages" | "seo" | "languages" | "legal" | "settings"
-  | "payments" | "users" | "audit" | "app_users";
+  | "payments" | "users" | "audit" | "app_users" | "promotions";
 
 const CONTENT: Module[] = ["dashboard", "products", "categories", "translations", "pricing", "media", "downloads", "faq", "pages", "seo", "languages", "legal"];
 const SUPPORT: Module[] = ["dashboard", "customers", "app_users", "purchases", "subscriptions", "licenses", "messages", "downloads"];
